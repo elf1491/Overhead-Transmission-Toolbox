@@ -129,10 +129,12 @@ object RowEnvironmentalEngine {
         conductorSagFt: Double = 22.0,
         windPressurePsf: Double = 6.0 // 6 psf standard NESC blowout wind
     ): RowWidthResult {
-        // Conductor blowout swing ~ sag * sin(theta) where theta ~ 25 deg under 6 psf
-        val blowoutFt = conductorSagFt * sin(Math.toRadians(25.0))
-        // NESC Rule 234 electrical clearance for 230 kV: base 7.5 ft + (kV - 22) * 0.4 / 12
-        val electricalClearanceFt = 7.5 + ((lineVoltageKv - 22.0) * 0.4 / 12.0)
+        // Blowout angle scaled by wind pressure relative to reference Drake ACSR unit weight (1.094 lb/ft, 1.108 in dia)
+        val windForcePerFt = max(0.0, windPressurePsf) * (1.108 / 12.0)
+        val blowoutAngleRad = atan(windForcePerFt / 1.094)
+        val blowoutFt = max(0.0, conductorSagFt) * sin(blowoutAngleRad)
+        // NESC Rule 234 electrical clearance: base 7.5 ft + 0.4 in/kV over 22 kV
+        val electricalClearanceFt = 7.5 + (max(0.0, lineVoltageKv - 22.0) * 0.4 / 12.0)
         val vegetationBufferFt = 10.0 // danger tree fall-in / operational buffer
 
         val sideRequirement = blowoutFt + electricalClearanceFt + vegetationBufferFt

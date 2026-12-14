@@ -252,7 +252,7 @@ val APP_CATEGORIES = listOf(
                 id = "conductor_db",
                 title = "Conductor Database & Specs",
                 tag = "DATABASE",
-                description = "21 standard ACSR, ACSS, AAAC, EHS & OPGW sizes (Hawk, Drake, Cardinal, Lapwing, Chukar, etc.).",
+                description = "${STANDARD_CONDUCTORS.size} standard ACSR, ACSR/TW, ACSS, AAAC, AAC, ACCC, ACCR, OHGW & OPGW conductors.",
                 icon = Icons.Default.Dataset,
                 screenCategory = "conductor"
             ),
@@ -327,6 +327,38 @@ val APP_CATEGORIES = listOf(
                 description = "Evaluates FAA Part 77 airspace hazard slope, orange/white paint banding, and 36\" catenary marker balls.",
                 icon = Icons.Default.FlightTakeoff,
                 screenCategory = "row_env"
+            )
+        )
+    ),
+    CategoryDefinition(
+        id = "construction",
+        title = "Construction & Stringing",
+        subtitle = "IEEE 524 stringing blocks, guy/anchor sizing & Broms piers",
+        icon = Icons.Default.Engineering,
+        tools = listOf(
+            ToolDefinition(
+                id = "stringing_block",
+                title = "Pulling & Stringing Block Load",
+                tag = "CALCULATOR",
+                description = "IEEE Std 524 minimum sheave root diameter (20d/14d), angle & vertical resultant load, SWL check, and uplift warning.",
+                icon = Icons.Default.PrecisionManufacturing,
+                screenCategory = "construction"
+            ),
+            ToolDefinition(
+                id = "guy_anchor",
+                title = "Guy Wire Tension & Anchor Sizing",
+                tag = "CALCULATOR",
+                description = "Dead-end and running-angle guy wire tension, EHS steel strand sizing (NESC Grade B), and pole axial down-thrust.",
+                icon = Icons.Default.Architecture,
+                screenCategory = "construction"
+            ),
+            ToolDefinition(
+                id = "drilled_pier",
+                title = "Drilled Pier / Caisson (Broms)",
+                tag = "CALCULATOR",
+                description = "IEEE Std 691 lateral shear & overturning foundation safety factor for cohesive clay or granular sand shafts.",
+                icon = Icons.Default.Foundation,
+                screenCategory = "construction"
             )
         )
     )

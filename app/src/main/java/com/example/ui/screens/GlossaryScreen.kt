@@ -30,7 +30,9 @@ fun GlossaryScreen(
     modifier: Modifier = Modifier
 ) {
     var searchQuery by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf(initialCategory ?: "All") }
+    var selectedCategory by remember {
+        mutableStateOf(initialCategory?.replace("&", "and") ?: "All")
+    }
 
     val categories = listOf(
         "All",
@@ -39,7 +41,8 @@ fun GlossaryScreen(
         "Inspection and Assessment",
         "Lightning and Grounding",
         "Conductor and Hardware",
-        "Right-of-Way and Environment"
+        "Right-of-Way and Environment",
+        "Construction and Stringing"
     )
 
     val terms = remember(searchQuery, selectedCategory) {

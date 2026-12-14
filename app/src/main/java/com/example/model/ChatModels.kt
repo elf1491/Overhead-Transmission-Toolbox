@@ -277,8 +277,32 @@ object TransmissionKnowledgeBase {
                     toolCategory = "row_env",
                     toolId = "faa_obstruction",
                     toolTitle = "FAA Tower Marking & Lighting",
-                    glossaryCategory = "Right-of-Way & Environment",
+                    glossaryCategory = "Right-of-Way and Environment",
                     glossaryTerm = "FAA AC 70/7460 Obstruction Lighting & Marking"
+                )
+            q.contains("stringing") || q.contains("sheave") || q.contains("524") || q.contains("traveler") || q.contains("birdcag") ->
+                SuggestedNavigation(
+                    toolCategory = "construction",
+                    toolId = "stringing_block",
+                    toolTitle = "Pulling & Stringing Block Load (IEEE 524)",
+                    glossaryCategory = "Construction and Stringing",
+                    glossaryTerm = "Stringing Block Sheave-to-Conductor Diameter Ratio"
+                )
+            q.contains("guy wire") || q.contains("guy tension") || q.contains("anchor lead") || q.contains("ehs strand") ->
+                SuggestedNavigation(
+                    toolCategory = "construction",
+                    toolId = "guy_anchor",
+                    toolTitle = "Guy Wire Tension & Anchor Sizing",
+                    glossaryCategory = "Construction and Stringing",
+                    glossaryTerm = "Guy Wire Lead-to-Height Ratio"
+                )
+            q.contains("drilled pier") || q.contains("caisson") || q.contains("broms") || q.contains("691") || q.contains("embedment") ->
+                SuggestedNavigation(
+                    toolCategory = "construction",
+                    toolId = "drilled_pier",
+                    toolTitle = "Drilled Pier / Caisson (Broms)",
+                    glossaryCategory = "Construction and Stringing",
+                    glossaryTerm = "Broms Drilled Pier Lateral Capacity Method"
                 )
             else -> null
         }
@@ -407,6 +431,34 @@ Federal Energy Regulatory Commission Order 881 mandates:
 3. **Safety & Capacity Benefits:** In cold weather, line ratings can safely increase by **15% to 35%**, unlocking transmission headroom without costly rebuilds!
 
 Evaluate temperature vs thermal capacity curves using the **FERC 881 AAR Calculator** in Line Design.
+            """.trimIndent()
+
+            q.contains("stringing") || q.contains("sheave") || q.contains("524") || q.contains("traveler") -> """
+**Conductor Tension Stringing & Block Sizing (IEEE Std 524-2016)**
+- **Minimum Sheave Root Diameter:** ≥ **20×d** for pulling, angle (>10°), and HTLS (ACSS/ACCC) blocks; ≥ **14×d** for minor tangent travelers.
+- **Horizontal Angle Load:** F_h = 2 · T · sin(θ / 2).
+- **Dynamic Pulling Factor:** Apply ≥ 1.5× impact factor to resultant block load when checking traveler Safe Working Load (SWL).
+- **Uplift & Birdcaging:** Avoid undersized sheaves and use hold-down blocks on negative vertical breakover angles.
+
+Open **Pulling & Stringing Block Load** under **Construction & Stringing** to evaluate any conductor in the database.
+            """.trimIndent()
+
+            q.contains("guy wire") || q.contains("guy tension") || q.contains("anchor lead") -> """
+**Guy Wire Tension & Anchor Sizing (NESC Grade B)**
+- **Guy Angle:** θ = arctan(Attachment Height / Anchor Lead). Target lead-to-height ≥ 1.0 (θ ≤ 45°).
+- **Guy Tension:** T_guy = (H_load / N_guys) / cos(θ); apply NESC Table 253-1 Grade B overload factor (1.65× angle tension) and 0.90φ strand strength factor.
+- **Pole Axial Thrust:** P_axial = H_load · tan(θ) — steep angles (>60°) risk pole column buckling.
+
+Launch **Guy Wire Tension & Anchor Sizing** under **Construction & Stringing**.
+            """.trimIndent()
+
+            q.contains("drilled pier") || q.contains("caisson") || q.contains("broms") || q.contains("691") -> """
+**Drilled Pier / Caisson Lateral Capacity (Broms Method — IEEE Std 691)**
+- **Cohesive Clay:** Neglects top 1.5·B soil crust and computes ultimate lateral resistance from undrained shear strength s_u (c_u).
+- **Granular Sand:** Uses Rankine passive earth pressure K_p = tan²(45° + φ/2), where capacity scales strongly with embedment depth L³.
+- **Design Target:** Maintain Safety Factor ≥ 2.0 against factored groundline shear and overturning moment.
+
+Use the **Drilled Pier / Caisson (Broms)** calculator under **Construction & Stringing**.
             """.trimIndent()
 
             matchingGlossary != null -> """

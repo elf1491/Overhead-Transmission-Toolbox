@@ -21,6 +21,7 @@ sealed class AppDestination {
     data class Lightning(val toolId: String = "footing_resistance") : AppDestination()
     data class Conductor(val toolId: String = "conductor_db") : AppDestination()
     data class RowEnv(val toolId: String = "emf_profile") : AppDestination()
+    data class Construction(val toolId: String = "stringing_block") : AppDestination()
     data class Glossary(val categoryFilter: String? = null) : AppDestination()
     data class Flashcards(val categoryFilter: String? = null) : AppDestination()
     object Chat : AppDestination()
@@ -73,6 +74,7 @@ fun OttApp(
                         "lightning" -> AppDestination.Lightning(toolId)
                         "conductor" -> AppDestination.Conductor(toolId)
                         "row_env" -> AppDestination.RowEnv(toolId)
+                        "construction" -> AppDestination.Construction(toolId)
                         else -> AppDestination.Home
                     }
                 },
@@ -154,6 +156,16 @@ fun OttApp(
             )
         }
 
+        is AppDestination.Construction -> {
+            BackHandler { currentScreen = AppDestination.Home }
+            ConstructionScreen(
+                activeToolId = screen.toolId,
+                unitSystem = unitSystem,
+                onToggleUnitSystem = { unitSystem = unitSystem.toggle() },
+                onNavigateBack = { currentScreen = AppDestination.Home }
+            )
+        }
+
         is AppDestination.Glossary -> {
             BackHandler { currentScreen = AppDestination.Home }
             GlossaryScreen(
@@ -191,6 +203,7 @@ fun OttApp(
                         "lightning" -> AppDestination.Lightning(toolId)
                         "conductor" -> AppDestination.Conductor(toolId)
                         "row_env" -> AppDestination.RowEnv(toolId)
+                        "construction" -> AppDestination.Construction(toolId)
                         else -> AppDestination.Home
                     }
                 },

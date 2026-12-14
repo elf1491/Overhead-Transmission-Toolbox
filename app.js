@@ -1,26 +1,90 @@
+const CONDUCTOR_TYPES = ["All", "ACSR", "ACSR/TW", "ACSS", "AAAC", "AAC", "ACCC", "ACCR", "OHGW", "OPGW"];
+
 const CONDUCTORS = [
-  { codeWord: "Penguin", type: "ACSR", kcmil: 211.6, stranding: "6/1", diamIn: 0.563, wtLbFt: 0.291, rbsLbf: 8290, r75: 0.442, amp: 430 },
-  { codeWord: "Partridge", type: "ACSR", kcmil: 266.8, stranding: "26/7", diamIn: 0.642, wtLbFt: 0.367, rbsLbf: 11300, r75: 0.385, amp: 475 },
-  { codeWord: "Hawk", type: "ACSR", kcmil: 477.0, stranding: "26/7", diamIn: 0.858, wtLbFt: 0.655, rbsLbf: 19500, r75: 0.219, amp: 659 },
-  { codeWord: "Grosbeak", type: "ACSR", kcmil: 636.0, stranding: "26/7", diamIn: 0.990, wtLbFt: 0.875, rbsLbf: 25200, r75: 0.174, amp: 786 },
-  { codeWord: "Drake", type: "ACSR", kcmil: 795.0, stranding: "26/7", diamIn: 1.108, wtLbFt: 1.094, rbsLbf: 31500, r75: 0.139, amp: 907 },
-  { codeWord: "Rail", type: "ACSR", kcmil: 954.0, stranding: "45/7", diamIn: 1.165, wtLbFt: 1.075, rbsLbf: 26300, r75: 0.120, amp: 990 },
-  { codeWord: "Cardinal", type: "ACSR", kcmil: 954.0, stranding: "54/7", diamIn: 1.196, wtLbFt: 1.226, rbsLbf: 33800, r75: 0.117, amp: 1014 },
-  { codeWord: "Curlew", type: "ACSR", kcmil: 1033.5, stranding: "54/7", diamIn: 1.246, wtLbFt: 1.328, rbsLbf: 36300, r75: 0.108, amp: 1063 },
-  { codeWord: "Bluejay", type: "ACSR", kcmil: 1113.0, stranding: "45/7", diamIn: 1.259, wtLbFt: 1.254, rbsLbf: 30700, r75: 0.103, amp: 1109 },
-  { codeWord: "Finch", type: "ACSR", kcmil: 1113.0, stranding: "54/19", diamIn: 1.293, wtLbFt: 1.431, rbsLbf: 39100, r75: 0.102, amp: 1115 },
-  { codeWord: "Bunting", type: "ACSR", kcmil: 1192.5, stranding: "45/7", diamIn: 1.302, wtLbFt: 1.344, rbsLbf: 32000, r75: 0.097, amp: 1158 },
-  { codeWord: "Bittern", type: "ACSR", kcmil: 1272.0, stranding: "45/7", diamIn: 1.345, wtLbFt: 1.434, rbsLbf: 34100, r75: 0.092, amp: 1200 },
-  { codeWord: "Pheasant", type: "ACSR", kcmil: 1272.0, stranding: "54/19", diamIn: 1.382, wtLbFt: 1.635, rbsLbf: 43600, r75: 0.091, amp: 1210 },
-  { codeWord: "Lapwing", type: "ACSR", kcmil: 1590.0, stranding: "45/7", diamIn: 1.504, wtLbFt: 1.792, rbsLbf: 42200, r75: 0.076, amp: 1368 },
-  { codeWord: "Falcon", type: "ACSR", kcmil: 1590.0, stranding: "54/19", diamIn: 1.545, wtLbFt: 2.044, rbsLbf: 54500, r75: 0.075, amp: 1380 },
-  { codeWord: "Chukar", type: "ACSR", kcmil: 1780.0, stranding: "84/19", diamIn: 1.602, wtLbFt: 2.074, rbsLbf: 51000, r75: 0.068, amp: 1470 },
-  { codeWord: "Drake/ACSS", type: "ACSS", kcmil: 795.0, stranding: "26/7", diamIn: 1.108, wtLbFt: 1.094, rbsLbf: 31500, r75: 0.139, amp: 1420 },
-  { codeWord: "Cardinal/ACSS", type: "ACSS", kcmil: 954.0, stranding: "54/7", diamIn: 1.196, wtLbFt: 1.226, rbsLbf: 33800, r75: 0.117, amp: 1590 },
-  { codeWord: "Greeley", type: "AAAC", kcmil: 927.2, stranding: "37", diamIn: 1.108, wtLbFt: 0.868, rbsLbf: 28200, r75: 0.119, amp: 930 },
-  { codeWord: "3/8\" EHS Steel", type: "OHGW", kcmil: 79.2, stranding: "7-Strand", diamIn: 0.360, wtLbFt: 0.273, rbsLbf: 15400, r75: 6.380, amp: 115 },
-  { codeWord: "OPGW 48-Fiber", type: "OPGW", kcmil: 112.0, stranding: "Al-Clad/SS", diamIn: 0.555, wtLbFt: 0.382, rbsLbf: 18500, r75: 0.945, amp: 240 }
+  // Standard ACSR (ASTM B232)
+  { codeWord: "Hawk", type: "ACSR", kcmil: 477.0, stranding: "26/7", diamIn: 0.858, wtLbFt: 0.655, rbsLbf: 19500, r75: 0.219, amp: 659, maxTempC: 75 },
+  { codeWord: "Drake", type: "ACSR", kcmil: 795.0, stranding: "26/7", diamIn: 1.108, wtLbFt: 1.094, rbsLbf: 31500, r75: 0.139, amp: 907, maxTempC: 75 },
+  { codeWord: "Raven", type: "ACSR", kcmil: 105.6, stranding: "6/1", diamIn: 0.398, wtLbFt: 0.145, rbsLbf: 4380, r75: 0.875, amp: 240, maxTempC: 75 },
+  { codeWord: "Pigeon", type: "ACSR", kcmil: 167.8, stranding: "6/1", diamIn: 0.502, wtLbFt: 0.231, rbsLbf: 6620, r75: 0.556, amp: 315, maxTempC: 75 },
+  { codeWord: "Penguin", type: "ACSR", kcmil: 211.6, stranding: "6/1", diamIn: 0.563, wtLbFt: 0.291, rbsLbf: 8290, r75: 0.442, amp: 430, maxTempC: 75 },
+  { codeWord: "Waxwing", type: "ACSR", kcmil: 266.8, stranding: "18/1", diamIn: 0.609, wtLbFt: 0.289, rbsLbf: 6880, r75: 0.390, amp: 449, maxTempC: 75 },
+  { codeWord: "Partridge", type: "ACSR", kcmil: 266.8, stranding: "26/7", diamIn: 0.642, wtLbFt: 0.367, rbsLbf: 11300, r75: 0.385, amp: 475, maxTempC: 75 },
+  { codeWord: "Ostrich", type: "ACSR", kcmil: 300.0, stranding: "26/7", diamIn: 0.680, wtLbFt: 0.413, rbsLbf: 12700, r75: 0.342, amp: 505, maxTempC: 75 },
+  { codeWord: "Merlin", type: "ACSR", kcmil: 336.4, stranding: "18/1", diamIn: 0.684, wtLbFt: 0.365, rbsLbf: 8680, r75: 0.309, amp: 519, maxTempC: 75 },
+  { codeWord: "Linnet", type: "ACSR", kcmil: 336.4, stranding: "26/7", diamIn: 0.720, wtLbFt: 0.463, rbsLbf: 14100, r75: 0.306, amp: 535, maxTempC: 75 },
+  { codeWord: "Oriole", type: "ACSR", kcmil: 336.4, stranding: "30/7", diamIn: 0.741, wtLbFt: 0.527, rbsLbf: 17300, r75: 0.304, amp: 540, maxTempC: 75 },
+  { codeWord: "Ibis", type: "ACSR", kcmil: 397.5, stranding: "26/7", diamIn: 0.783, wtLbFt: 0.547, rbsLbf: 16300, r75: 0.260, amp: 594, maxTempC: 75 },
+  { codeWord: "Lark", type: "ACSR", kcmil: 397.5, stranding: "30/7", diamIn: 0.806, wtLbFt: 0.623, rbsLbf: 20300, r75: 0.258, amp: 598, maxTempC: 75 },
+  { codeWord: "Flicker", type: "ACSR", kcmil: 477.0, stranding: "24/7", diamIn: 0.846, wtLbFt: 0.615, rbsLbf: 17200, r75: 0.220, amp: 652, maxTempC: 75 },
+  { codeWord: "Hen", type: "ACSR", kcmil: 477.0, stranding: "30/7", diamIn: 0.883, wtLbFt: 0.747, rbsLbf: 23800, r75: 0.217, amp: 666, maxTempC: 75 },
+  { codeWord: "Dove", type: "ACSR", kcmil: 556.5, stranding: "26/7", diamIn: 0.927, wtLbFt: 0.766, rbsLbf: 22600, r75: 0.188, amp: 726, maxTempC: 75 },
+  { codeWord: "Eagle", type: "ACSR", kcmil: 556.5, stranding: "30/7", diamIn: 0.953, wtLbFt: 0.872, rbsLbf: 27800, r75: 0.186, amp: 734, maxTempC: 75 },
+  { codeWord: "Rook", type: "ACSR", kcmil: 636.0, stranding: "24/7", diamIn: 0.977, wtLbFt: 0.819, rbsLbf: 22600, r75: 0.175, amp: 779, maxTempC: 75 },
+  { codeWord: "Grosbeak", type: "ACSR", kcmil: 636.0, stranding: "26/7", diamIn: 0.990, wtLbFt: 0.875, rbsLbf: 25200, r75: 0.174, amp: 786, maxTempC: 75 },
+  { codeWord: "Egret", type: "ACSR", kcmil: 636.0, stranding: "30/19", diamIn: 1.019, wtLbFt: 0.988, rbsLbf: 31500, r75: 0.172, amp: 795, maxTempC: 75 },
+  { codeWord: "Starling", type: "ACSR", kcmil: 715.5, stranding: "26/7", diamIn: 1.051, wtLbFt: 0.985, rbsLbf: 28400, r75: 0.155, amp: 848, maxTempC: 75 },
+  { codeWord: "Tern", type: "ACSR", kcmil: 795.0, stranding: "45/7", diamIn: 1.063, wtLbFt: 0.896, rbsLbf: 22100, r75: 0.142, amp: 887, maxTempC: 75 },
+  { codeWord: "Condor", type: "ACSR", kcmil: 795.0, stranding: "54/7", diamIn: 1.092, wtLbFt: 1.024, rbsLbf: 28200, r75: 0.140, amp: 899, maxTempC: 75 },
+  { codeWord: "Mallard", type: "ACSR", kcmil: 795.0, stranding: "30/19", diamIn: 1.140, wtLbFt: 1.235, rbsLbf: 38400, r75: 0.138, amp: 918, maxTempC: 75 },
+  { codeWord: "Ruddy", type: "ACSR", kcmil: 900.0, stranding: "45/7", diamIn: 1.131, wtLbFt: 1.015, rbsLbf: 24400, r75: 0.126, amp: 959, maxTempC: 75 },
+  { codeWord: "Rail", type: "ACSR", kcmil: 954.0, stranding: "45/7", diamIn: 1.165, wtLbFt: 1.075, rbsLbf: 26300, r75: 0.120, amp: 990, maxTempC: 75 },
+  { codeWord: "Cardinal", type: "ACSR", kcmil: 954.0, stranding: "54/7", diamIn: 1.196, wtLbFt: 1.226, rbsLbf: 33800, r75: 0.117, amp: 1014, maxTempC: 75 },
+  { codeWord: "Ortolan", type: "ACSR", kcmil: 1033.5, stranding: "45/7", diamIn: 1.212, wtLbFt: 1.165, rbsLbf: 27700, r75: 0.111, amp: 1042, maxTempC: 75 },
+  { codeWord: "Curlew", type: "ACSR", kcmil: 1033.5, stranding: "54/7", diamIn: 1.246, wtLbFt: 1.328, rbsLbf: 36300, r75: 0.108, amp: 1063, maxTempC: 75 },
+  { codeWord: "Bluejay", type: "ACSR", kcmil: 1113.0, stranding: "45/7", diamIn: 1.259, wtLbFt: 1.254, rbsLbf: 30700, r75: 0.103, amp: 1109, maxTempC: 75 },
+  { codeWord: "Finch", type: "ACSR", kcmil: 1113.0, stranding: "54/19", diamIn: 1.293, wtLbFt: 1.431, rbsLbf: 39100, r75: 0.102, amp: 1115, maxTempC: 75 },
+  { codeWord: "Bunting", type: "ACSR", kcmil: 1192.5, stranding: "45/7", diamIn: 1.302, wtLbFt: 1.344, rbsLbf: 32000, r75: 0.097, amp: 1160, maxTempC: 75 },
+  { codeWord: "Grackle", type: "ACSR", kcmil: 1192.5, stranding: "54/19", diamIn: 1.338, wtLbFt: 1.533, rbsLbf: 41900, r75: 0.096, amp: 1168, maxTempC: 75 },
+  { codeWord: "Bittern", type: "ACSR", kcmil: 1272.0, stranding: "45/7", diamIn: 1.345, wtLbFt: 1.434, rbsLbf: 34100, r75: 0.091, amp: 1205, maxTempC: 75 },
+  { codeWord: "Pheasant", type: "ACSR", kcmil: 1272.0, stranding: "54/19", diamIn: 1.382, wtLbFt: 1.635, rbsLbf: 43600, r75: 0.090, amp: 1210, maxTempC: 75 },
+  { codeWord: "Bobolink", type: "ACSR", kcmil: 1431.0, stranding: "45/7", diamIn: 1.427, wtLbFt: 1.613, rbsLbf: 38300, r75: 0.082, amp: 1298, maxTempC: 75 },
+  { codeWord: "Plover", type: "ACSR", kcmil: 1431.0, stranding: "54/19", diamIn: 1.465, wtLbFt: 1.840, rbsLbf: 49100, r75: 0.081, amp: 1308, maxTempC: 75 },
+  { codeWord: "Lapwing", type: "ACSR", kcmil: 1590.0, stranding: "45/7", diamIn: 1.504, wtLbFt: 1.792, rbsLbf: 42200, r75: 0.075, amp: 1380, maxTempC: 75 },
+  { codeWord: "Falcon", type: "ACSR", kcmil: 1590.0, stranding: "54/19", diamIn: 1.545, wtLbFt: 2.044, rbsLbf: 54500, r75: 0.074, amp: 1385, maxTempC: 75 },
+  { codeWord: "Chukar", type: "ACSR", kcmil: 1780.0, stranding: "84/19", diamIn: 1.602, wtLbFt: 2.074, rbsLbf: 51000, r75: 0.068, amp: 1465, maxTempC: 75 },
+  { codeWord: "Bluebird", type: "ACSR", kcmil: 2156.0, stranding: "84/19", diamIn: 1.762, wtLbFt: 2.511, rbsLbf: 60300, r75: 0.058, amp: 1623, maxTempC: 75 },
+  { codeWord: "Thrasher", type: "ACSR", kcmil: 2312.0, stranding: "76/19", diamIn: 1.802, wtLbFt: 2.526, rbsLbf: 56700, r75: 0.055, amp: 1685, maxTempC: 75 },
+  // Trapezoidal Wire ACSR/TW (ASTM B779)
+  { codeWord: "Suwannee (795 TW)", type: "ACSR/TW", kcmil: 795.0, stranding: "20/7 TW", diamIn: 0.993, wtLbFt: 1.094, rbsLbf: 31500, r75: 0.138, amp: 915, maxTempC: 75 },
+  { codeWord: "Calumet (954 TW)", type: "ACSR/TW", kcmil: 954.0, stranding: "32/7 TW", diamIn: 1.084, wtLbFt: 1.229, rbsLbf: 33500, r75: 0.116, amp: 1020, maxTempC: 75 },
+  { codeWord: "Catawba (1272 TW)", type: "ACSR/TW", kcmil: 1272.0, stranding: "39/19 TW", diamIn: 1.245, wtLbFt: 1.635, rbsLbf: 43600, r75: 0.089, amp: 1220, maxTempC: 75 },
+  { codeWord: "Yukon (1590 TW)", type: "ACSR/TW", kcmil: 1590.0, stranding: "36/7 TW", diamIn: 1.380, wtLbFt: 1.792, rbsLbf: 42200, r75: 0.074, amp: 1390, maxTempC: 75 },
+  // Aluminum Conductor Steel Supported ACSS (ASTM B856)
+  { codeWord: "Hawk/ACSS", type: "ACSS", kcmil: 477.0, stranding: "26/7", diamIn: 0.858, wtLbFt: 0.655, rbsLbf: 19500, r75: 0.219, amp: 1080, maxTempC: 200 },
+  { codeWord: "Grosbeak/ACSS", type: "ACSS", kcmil: 636.0, stranding: "26/7", diamIn: 0.990, wtLbFt: 0.875, rbsLbf: 25200, r75: 0.174, amp: 1270, maxTempC: 200 },
+  { codeWord: "Drake/ACSS", type: "ACSS", kcmil: 795.0, stranding: "26/7", diamIn: 1.108, wtLbFt: 1.094, rbsLbf: 31500, r75: 0.139, amp: 1420, maxTempC: 200 },
+  { codeWord: "Cardinal/ACSS", type: "ACSS", kcmil: 954.0, stranding: "54/7", diamIn: 1.196, wtLbFt: 1.226, rbsLbf: 33800, r75: 0.117, amp: 1590, maxTempC: 200 },
+  { codeWord: "Bittern/ACSS", type: "ACSS", kcmil: 1272.0, stranding: "45/7", diamIn: 1.345, wtLbFt: 1.434, rbsLbf: 34100, r75: 0.091, amp: 1890, maxTempC: 200 },
+  { codeWord: "Falcon/ACSS", type: "ACSS", kcmil: 1590.0, stranding: "54/19", diamIn: 1.545, wtLbFt: 2.044, rbsLbf: 54500, r75: 0.074, amp: 2190, maxTempC: 200 },
+  // All-Aluminum Alloy Conductor AAAC 6201 (ASTM B399)
+  { codeWord: "Darien", type: "AAAC", kcmil: 559.5, stranding: "19", diamIn: 0.858, wtLbFt: 0.524, rbsLbf: 18800, r75: 0.194, amp: 650, maxTempC: 75 },
+  { codeWord: "Flint", type: "AAAC", kcmil: 740.8, stranding: "37", diamIn: 0.991, wtLbFt: 0.693, rbsLbf: 24400, r75: 0.148, amp: 780, maxTempC: 75 },
+  { codeWord: "Greeley", type: "AAAC", kcmil: 927.2, stranding: "37", diamIn: 1.108, wtLbFt: 0.868, rbsLbf: 28200, r75: 0.119, amp: 930, maxTempC: 75 },
+  { codeWord: "Notrees", type: "AAAC", kcmil: 1233.6, stranding: "61", diamIn: 1.279, wtLbFt: 1.155, rbsLbf: 39600, r75: 0.092, amp: 1110, maxTempC: 75 },
+  // All-Aluminum Conductor AAC 1350 (ASTM B231)
+  { codeWord: "Arbutus", type: "AAC", kcmil: 795.0, stranding: "37", diamIn: 1.026, wtLbFt: 0.746, rbsLbf: 13900, r75: 0.142, amp: 875, maxTempC: 75 },
+  { codeWord: "Magnolia", type: "AAC", kcmil: 954.0, stranding: "37", diamIn: 1.124, wtLbFt: 0.895, rbsLbf: 16400, r75: 0.120, amp: 975, maxTempC: 75 },
+  { codeWord: "Narcissus", type: "AAC", kcmil: 1272.0, stranding: "61", diamIn: 1.300, wtLbFt: 1.193, rbsLbf: 22000, r75: 0.092, amp: 1165, maxTempC: 75 },
+  // HTLS Carbon Composite Core ACCC (ASTM B987)
+  { codeWord: "Drake/ACCC", type: "ACCC", kcmil: 1020.0, stranding: "TW Composite", diamIn: 1.108, wtLbFt: 0.990, rbsLbf: 41100, r75: 0.106, amp: 1790, maxTempC: 180 },
+  { codeWord: "Cardinal/ACCC", type: "ACCC", kcmil: 1222.0, stranding: "TW Composite", diamIn: 1.196, wtLbFt: 1.186, rbsLbf: 42400, r75: 0.089, amp: 1980, maxTempC: 180 },
+  // HTLS Metal Matrix Composite Core ACCR
+  { codeWord: "Drake/ACCR", type: "ACCR", kcmil: 795.0, stranding: "26/7 MMC", diamIn: 1.108, wtLbFt: 0.930, rbsLbf: 31400, r75: 0.141, amp: 1640, maxTempC: 210 },
+  // OHGW & OPGW Shield Wires
+  { codeWord: "3/8\" EHS Steel", type: "OHGW", kcmil: 79.2, stranding: "7-Strand", diamIn: 0.360, wtLbFt: 0.273, rbsLbf: 15400, r75: 5.800, amp: 120, maxTempC: 75 },
+  { codeWord: "7/16\" EHS Steel", type: "OHGW", kcmil: 108.0, stranding: "7-Strand", diamIn: 0.435, wtLbFt: 0.399, rbsLbf: 20800, r75: 4.100, amp: 150, maxTempC: 75 },
+  { codeWord: "7 No. 8 Alumoweld", type: "OHGW", kcmil: 115.6, stranding: "7-Strand AW", diamIn: 0.385, wtLbFt: 0.262, rbsLbf: 15930, r75: 1.410, amp: 195, maxTempC: 75 },
+  { codeWord: "OPGW 48-Fiber", type: "OPGW", kcmil: 112.0, stranding: "Alumoweld", diamIn: 0.546, wtLbFt: 0.425, rbsLbf: 18500, r75: 0.920, amp: 260, maxTempC: 75 },
+  { codeWord: "OPGW 96-Fiber HD", type: "OPGW", kcmil: 165.0, stranding: "Al/AW Dual", diamIn: 0.642, wtLbFt: 0.565, rbsLbf: 24200, r75: 0.610, amp: 340, maxTempC: 75 }
 ];
+
+function conductorSelectOptionsHtml(defaultCodeWord = "Drake", excludeGroundWires = false) {
+  return CONDUCTORS.map((c, idx) => {
+    if (excludeGroundWires && (c.type === "OHGW" || c.type === "OPGW")) return "";
+    const sizeText = c.kcmil > 0 ? `${c.kcmil} kcmil ` : "";
+    return `<option value="${idx}" ${c.codeWord === defaultCodeWord ? "selected" : ""}>${c.codeWord} — ${c.type} (${sizeText}${c.diamIn}" / ${c.wtLbFt} lb/ft)</option>`;
+  }).join("");
+}
 
 const GLOSSARY_TERMS = [
   {
@@ -670,6 +734,198 @@ const GLOSSARY_TERMS = [
     "std": "FAA AC 70/7460-1M / 14 CFR Part 77",
     "def": "Aviation warning spheres (minimum 36 inches / 91 cm diameter) installed on overhead transmission conductors or shield wires traversing waterways and highways.",
     "ctx": "Must alternate in aviation orange, white, and yellow colors with maximum spacing of 200 feet (61 m) along the highest catenary wire."
+  },
+  {
+    "id": "ext_01",
+    "cat": "Line Design",
+    "term": "NESC Loading Districts (Heavy, Medium, Light)",
+    "std": "NESC C2-2023 Rule 250B / Table 250-1",
+    "def": "Geographic weather loading zones prescribing combined radial glaze ice thickness, transverse wind pressure, ambient temperature, and additive constant K.",
+    "ctx": "Heavy district specifies 0.50 in radial ice, 4 psf wind, 0°F, and K = 0.30 lb/ft. Engineers also verify Rule 250C extreme wind and Rule 250D extreme ice with concurrent wind."
+  },
+  {
+    "id": "ext_02",
+    "cat": "Line Design",
+    "term": "Weight Span vs. Wind Span",
+    "std": "ASCE Manual 74 / NESC Rule 252",
+    "def": "Wind span is the average of the two adjacent horizontal span lengths supporting transverse wind load; weight span is the horizontal distance between the low points of adjacent catenaries supporting vertical dead and ice load.",
+    "ctx": "In hilly terrain, a tower in a valley can experience negative weight span (uplift), requiring hold-down weights or dead-end structures."
+  },
+  {
+    "id": "ext_03",
+    "cat": "Line Design",
+    "term": "Differential Ice (Unbalanced Longitudinal Load)",
+    "std": "ASCE Manual 74 Section 2.4",
+    "def": "Longitudinal tension imbalance across a tangent or angle structure caused by unequal ice accumulation or sudden ice shedding on one adjacent span.",
+    "ctx": "Can twist lattice crossarms or fail tangent monopoles in cascade; mitigated by designing anti-cascading dead-end structures every 5 to 10 miles."
+  },
+  {
+    "id": "ext_04",
+    "cat": "Line Design",
+    "term": "Dynamic Line Rating (DLR)",
+    "std": "IEEE Std 738 / CIGRE TB 601",
+    "def": "Real-time transmission line thermal capacity calculated continuously from field sensors measuring live wind speed/direction, ambient temperature, solar irradiance, conductor temperature, or line tension/sag.",
+    "ctx": "Goes beyond FERC 881 Ambient-Adjusted Ratings (AAR) by capturing actual convective wind cooling, frequently unlocking 20%–45% extra transfer capacity."
+  },
+  {
+    "id": "ext_05",
+    "cat": "Line Design",
+    "term": "Conductor Creep (Permanent Plastic Elongation)",
+    "std": "ASCE Manual 74 / IEEE Std 1283",
+    "def": "Time-dependent inelastic metallurgical stretching of aluminum strands under sustained everyday mechanical tension and elevated operating temperatures.",
+    "ctx": "Increases final conductor sag over a 10–30 year service life. Designers prestretch conductors or apply initial stringing creep compensation offsets."
+  },
+  {
+    "id": "ext_06",
+    "cat": "Conductor and Hardware",
+    "term": "Surge Impedance Loading (SIL)",
+    "std": "EPRI Red Book / IEEE Std 1313",
+    "def": "The three-phase power transfer level (SIL = V_LL² / Z_c) at which a transmission line's inductive reactive power absorption exactly equals its shunt capacitive charging generation.",
+    "ctx": "Operating near SIL yields a flat voltage profile (~130 MW at 230 kV, ~900 MW at 500 kV). Below SIL lines generate net MVAR; above SIL lines consume reactive power."
+  },
+  {
+    "id": "ext_07",
+    "cat": "Conductor and Hardware",
+    "term": "ACSR/TW (Trapezoidal-Shaped Wire Conductor)",
+    "std": "ASTM B779",
+    "def": "Aluminum Conductor Steel-Reinforced constructed with interlocking trapezoidal aluminum wires instead of round strands, achieving ~90%–95% fill factor.",
+    "ctx": "Provides either ~10% smaller outer diameter for the same kcmil (lowering wind & ice loads) or up to 25% more aluminum cross-section in the same outer diameter."
+  },
+  {
+    "id": "ext_08",
+    "cat": "Conductor and Hardware",
+    "term": "ESDD & NSDD (Insulator Pollution Metrics)",
+    "std": "IEC 60815-1 / IEEE Std 957",
+    "def": "Equivalent Salt Deposit Density (mg NaCl/cm²) measures conductive soluble contamination, while Non-Soluble Deposit Density (mg/cm²) measures inert dust/clay binding moisture on insulator sheds.",
+    "ctx": "Field swab testing determines Site Pollution Severity (SPS) class, driving required specific creepage distance (16 to 31 mm/kV) or RTV silicone coating programs."
+  },
+  {
+    "id": "ext_09",
+    "cat": "Conductor and Hardware",
+    "term": "V-String Insulator Assembly",
+    "std": "IEEE Std 951 / ANSI C29",
+    "def": "Two suspension insulator strings arranged in a V configuration anchored to a crossarm to restrain lateral conductor blowout swing.",
+    "ctx": "Eliminates insulator swing toward tower steel, narrowing phase-to-tower window clearance and reducing required Right-of-Way corridor width on 230–765 kV lines."
+  },
+  {
+    "id": "ext_10",
+    "cat": "Conductor and Hardware",
+    "term": "Wake-Induced Subspan Oscillation",
+    "std": "EPRI Orange Book / CIGRE TB 273",
+    "def": "Aerodynamic flutter (1 to 4 Hz) occurring on leeward subconductors in bundled phases caused by turbulent airflow wakes shed from windward subconductors.",
+    "ctx": "Can cause subconductor clashing and spacer clamp fatigue; mitigated by asymmetric subspan spacing and elastomeric spacer-dampers."
+  },
+  {
+    "id": "ext_11",
+    "cat": "Conductor and Hardware",
+    "term": "OPGW Short-Circuit Fault Rating (I²t)",
+    "std": "IEEE Std 1138",
+    "def": "Thermal energy withstand rating (in kA²·s) of an Optical Ground Wire during single-line-to-ground faults without exceeding aluminum/steel core annealing or optical fiber buffer temperature limits.",
+    "ctx": "Undersized OPGW near high-fault-duty substations can melt or sever during line faults; often paired with a second high-conductivity OHGW to split fault return current."
+  },
+  {
+    "id": "ext_12",
+    "cat": "Conductor and Hardware",
+    "term": "Helical Armor Rods",
+    "std": "IEEE Std 664 / EPRI",
+    "def": "Preformed spiral aluminum alloy rods wrapped tightly around a conductor at suspension clamp attachment points.",
+    "ctx": "Reduces static bending stress, protects outer strands from clamp crushing, shields against power-arc burn, and provides modest aeolian vibration fatigue relief."
+  },
+  {
+    "id": "ext_13",
+    "cat": "Conductor and Hardware",
+    "term": "Phase Transposition Structure",
+    "std": "EPRI Red Book",
+    "def": "Specialized transmission structure that cyclically rotates the physical spatial positions of Phases A, B, and C along a long transmission corridor.",
+    "ctx": "Balances per-phase inductive reactance and capacitive susceptance on long EHV lines (>50–100 miles), minimizing negative-sequence currents and pipeline induction."
+  },
+  {
+    "id": "ext_14",
+    "cat": "Inspection and Assessment",
+    "term": "Tubular Steel Pole Slip-Joint Overlap",
+    "std": "ASCE 48 / IEEE Std 751",
+    "def": "Telescoping friction splice connecting tapered polygonal steel pole sections, requiring minimum overlap of 1.5 times the maximum inside flat-to-flat diameter.",
+    "ctx": "Inspectors verify slip-joint jacking marks and weld toe cracking (especially near base plates and handholes) to ensure full moment transfer."
+  },
+  {
+    "id": "ext_15",
+    "cat": "Inspection and Assessment",
+    "term": "Compression Splice Resistance & IR Hot-Spot",
+    "std": "ANSI C119.4 / EPRI",
+    "def": "Elevated electrical contact resistance inside an aluminum compression sleeve caused by improper cleaning, missing inhibitor compound, or steel-core centering errors.",
+    "ctx": "Infrared thermography detects ΔT > 15°C–30°C anomalies; degraded splices can anneal aluminum strands and drop energized conductors under peak summer loads."
+  },
+  {
+    "id": "ext_16",
+    "cat": "Lightning and Grounding",
+    "term": "Fall-of-Potential (3-Point) Ground Resistance Test",
+    "std": "IEEE Std 80 / IEEE Std 81",
+    "def": "Field measurement injecting test current between a grounding electrode and remote current probe while sweeping a voltage probe to identify the 61.8% flat potential plateau.",
+    "ctx": "Requires disconnecting overhead ground wires (or using a high-frequency clamp-on tower ground tester) so parallel adjacent tower footings do not skew readings."
+  },
+  {
+    "id": "ext_17",
+    "cat": "Lightning and Grounding",
+    "term": "Transmission Line Surge Arrester (TLA)",
+    "std": "IEEE Std 1243 / IEEE C62.11",
+    "def": "Externally gapped (EGLA) or non-gapped (NGLA) metal-oxide varistor arresters installed in parallel with line insulator strings on high-isokeraunic or high-footing-resistance towers.",
+    "ctx": "Clamps crossarm overvoltage below string CFO during direct lightning hits, virtually eliminating backflashover outages where rocky soil prevents low footing resistance."
+  },
+  {
+    "id": "ext_18",
+    "cat": "Construction and Stringing",
+    "term": "Stringing Block Sheave-to-Conductor Diameter Ratio",
+    "std": "IEEE Std 524-2016 Section 9",
+    "def": "Minimum ratio of stringing traveler root groove diameter to conductor outside diameter required to prevent permanent strand kinking, birdcaging, or core fatigue during tension stringing.",
+    "ctx": "IEEE 524 specifies ≥20× conductor diameter for pulling/angle blocks and HTLS conductors (ACSS/ACCC), and ≥14× for minor tangent travelers."
+  },
+  {
+    "id": "ext_19",
+    "cat": "Construction and Stringing",
+    "term": "Conductor Birdcaging",
+    "std": "IEEE Std 524-2016",
+    "def": "Permanent outward buckling and separation of outer aluminum strands from the steel or composite core into a cage-like bulge.",
+    "ctx": "Caused by excessive bending over undersized stringing sheaves, axial compression during pulling, or sudden tension release; severely weakens the conductor and requires cutting/splicing."
+  },
+  {
+    "id": "ext_20",
+    "cat": "Construction and Stringing",
+    "term": "Guy Wire Lead-to-Height Ratio",
+    "std": "IEEE Std 524 / NESC Section 26",
+    "def": "Horizontal distance from the pole base to the ground anchor divided by the vertical height of the guy attachment point.",
+    "ctx": "Optimal lead-to-height ratio is ≥ 1.0 (≤45° guy angle). Steep ratios (<0.58 or >60°) multiply guy wire tension and induce dangerous axial buckling compression in the pole."
+  },
+  {
+    "id": "ext_21",
+    "cat": "Construction and Stringing",
+    "term": "Broms Drilled Pier Lateral Capacity Method",
+    "std": "IEEE Std 691 / ASCE Manual 113",
+    "def": "Classical geotechnical analytical method predicting ultimate lateral shear and overturning moment resistance of rigid drilled concrete shafts in cohesive clay or granular sand.",
+    "ctx": "Used for preliminary transmission monopole and H-frame caisson sizing, neglecting top 1.5·B clay crust resistance and checking safety factor ≥ 2.0 against factored overturning moments."
+  },
+  {
+    "id": "ext_22",
+    "cat": "Construction and Stringing",
+    "term": "Tension Stringing (Puller-Tensioner Method)",
+    "std": "IEEE Std 524-2016 Section 11",
+    "def": "Controlled conductor installation method keeping wires suspended off the ground under continuous bullwheel back-tension while pulling through tower-mounted traveler blocks.",
+    "ctx": "Prevents aluminum surface abrasion (which triggers EHV corona noise), protects crops/environment, and enables energized crossing over roadways via guard structures."
+  },
+  {
+    "id": "ext_23",
+    "cat": "Construction and Stringing",
+    "term": "Implosive Compression Splice",
+    "std": "IEEE Std 524 / ANSI C119.4",
+    "def": "High-energy field splicing method using a precision detonating cord wrapped around an aluminum sleeve to uniformly cold-weld the sleeve onto conductor strands.",
+    "ctx": "Produces exceptionally low electrical resistance and uniform 360° compression without heavy hydraulic presses, commonly used on large EHV ACSR/ACSS bundles."
+  },
+  {
+    "id": "ext_24",
+    "cat": "Construction and Stringing",
+    "term": "Running Ground (Traveling Ground)",
+    "std": "IEEE Std 524 / OSHA 1910.269",
+    "def": "Spring-loaded conductive roller assembly clamped onto a moving conductor or pulling rope and bonded to a ground grid during stringing operations.",
+    "ctx": "Drains dangerous induced AC voltages and static charges when stringing parallel to energized transmission circuits, safeguarding puller/tensioner crews."
   }
 ];
 
@@ -870,7 +1126,7 @@ const FLASHCARDS = [
     "cat": "Right-of-Way and Environment",
     "shortDef": "Federal aviation rules for structures exceeding 200 ft AGL or intersecting airport imaginary approach slopes.",
     "formula": "Requires alternating aviation orange/white bands (7 equal bands) and red/white beacon lighting.",
-    "context": "Requires spherical aerial marker balls (\u226536\\"
+    "context": "Requires spherical aerial marker balls (≥36\" diameter) spaced ≤200 ft on long river, highway, or canyon spans."
   },
   {
     "id": "fc_23",
@@ -878,7 +1134,7 @@ const FLASHCARDS = [
     "std": "EPRI Red Book / IEEE Std 430",
     "cat": "Right-of-Way and Environment",
     "shortDef": "Acoustic hiss/crackle and RF interference caused by high surface electric field gradient exceeding air breakdown (30 kV/cm).",
-    "formula": "EPRI Heavy Rain Noise: L_50 \u2248 52 to 58 dBA at ROW boundary for 500 kV AC lines.",
+    "formula": "EPRI Heavy Rain Noise: L_50 ≈ 52 to 58 dBA at ROW boundary for 500 kV AC lines.",
     "context": "Mitigated by bundling phase conductors (2, 3, 4+ subconductors) and installing corona grading rings at hardware fittings."
   },
   {
@@ -887,15 +1143,87 @@ const FLASHCARDS = [
     "std": "NACE SP0177 / IEEE Std 80",
     "cat": "Right-of-Way and Environment",
     "shortDef": "Inductive and conductive voltage coupling from high-voltage AC lines into parallel buried steel pipelines.",
-    "formula": "Max touch voltage on above-ground appurtenances \u2264 15 V AC steady state (NACE SP0177).",
+    "formula": "Max touch voltage on above-ground appurtenances ≤ 15 V AC steady state (NACE SP0177).",
     "context": "Mitigated by zinc ribbon counterpoise, solid-state DC decouplers, and deep grounding beds."
+  },
+  {
+    "id": "fc_25",
+    "term": "Surge Impedance Loading (SIL)",
+    "std": "EPRI Red Book / IEEE Std 1313",
+    "cat": "Conductor and Hardware",
+    "shortDef": "3-phase power transfer where inductive reactive absorption exactly matches capacitive line charging.",
+    "formula": "SIL (MW) = V_LL² / Z_c (~130 MW @ 230 kV single, ~900 MW @ 500 kV tri-bundle).",
+    "context": "Provides a flat voltage profile; lines loaded below SIL raise voltage (Ferranti effect) and above SIL depress voltage."
+  },
+  {
+    "id": "fc_26",
+    "term": "NESC Rule 250B Heavy Ice & Wind Load",
+    "std": "NESC C2-2023 Table 250-1",
+    "cat": "Line Design",
+    "shortDef": "Combined weather load criteria defining radial glaze ice, transverse wind pressure, and additive constant K.",
+    "formula": "Heavy: 0.50\" ice, 4 psf wind, K = 0.30 lb/ft at 0°F; W_ice = 1.2435·t·(d + t).",
+    "context": "Paired with Grade B Table 253-1 overload factors (1.50× vertical, 2.50× wind, 1.65× angle tension)."
+  },
+  {
+    "id": "fc_27",
+    "term": "Weight Span vs. Wind Span",
+    "std": "ASCE Manual 74 / NESC Rule 252",
+    "cat": "Line Design",
+    "shortDef": "Wind span averages adjacent horizontal spans; weight span measures between adjacent catenary low points.",
+    "formula": "Negative weight span = Net Uplift on suspension insulators in deep valleys.",
+    "context": "Cold-weather uplift can invert suspension strings unless hold-down weights or dead-end structures are applied."
+  },
+  {
+    "id": "fc_28",
+    "term": "ACSR/TW (Trapezoidal Wire Conductor)",
+    "std": "ASTM B779",
+    "cat": "Conductor and Hardware",
+    "shortDef": "Interlocking trapezoidal aluminum strands eliminating void space to achieve ~92%–95% fill factor.",
+    "formula": "~10% smaller diameter for equal kcmil, or ~25% more aluminum area in equal diameter.",
+    "context": "Reduces ice and wind drag on existing structures during reconductoring upgrades."
+  },
+  {
+    "id": "fc_29",
+    "term": "Stringing Block Sheave Diameter Ratio",
+    "std": "IEEE Std 524-2016 Section 9",
+    "cat": "Construction and Stringing",
+    "shortDef": "Minimum traveler groove root diameter relative to conductor OD to prevent birdcaging and strand kinking.",
+    "formula": "D_sheave ≥ 20 × d_cond (angle/pulling/HTLS blocks); ≥ 14 × d_cond (minor tangent).",
+    "context": "Undersized sheaves permanently deform outer aluminum layers and damage composite cores."
+  },
+  {
+    "id": "fc_30",
+    "term": "Guy Wire Lead-to-Height Ratio",
+    "std": "NESC Table 253-1 / RUS 1724E-200",
+    "cat": "Construction and Stringing",
+    "shortDef": "Ratio of horizontal anchor lead distance to vertical guy attachment height on dead-end or angle poles.",
+    "formula": "T_guy = H / cos(θ); Axial Pole Compression = H · tan(θ). Target lead/height ≥ 1.0 (θ ≤ 45°).",
+    "context": "Steep guy angles (>60°) overload guy strand and induce severe axial column buckling in wood/steel poles."
+  },
+  {
+    "id": "fc_31",
+    "term": "Broms Drilled Pier Foundation Method",
+    "std": "IEEE Std 691 / ASCE Manual 113",
+    "cat": "Construction and Stringing",
+    "shortDef": "Geotechnical method calculating ultimate lateral shear and overturning resistance of rigid drilled concrete piers.",
+    "formula": "Cohesive clay neglects top 1.5·B crust; Granular sand scales with K_p = tan²(45° + φ/2) and L³.",
+    "context": "Provides quick lateral overturning safety factor checks (target SF ≥ 2.0) for steel monopole and dead-end caissons."
+  },
+  {
+    "id": "fc_32",
+    "term": "Differential Ice & Anti-Cascading Structures",
+    "std": "ASCE Manual 74 / NESC Rule 252",
+    "cat": "Line Design",
+    "shortDef": "Unbalanced longitudinal wire pull created when ice sheds from one span while remaining intact on the adjacent span.",
+    "formula": "Install full-tension dead-end anti-cascading towers every 5–10 miles to arrest progressive domino failures.",
+    "context": "Tangent steel poles and H-frames have limited longitudinal bending capacity compared to transverse wind capacity."
   }
 ];
 
 const QUIZ_QUESTIONS = [
   {
     "id": "q_01",
-    "question": "Under NESC Rule 232, how is the ground clearance adder calculated for transmission line voltages exceeding 22 kV?",
+    "question": "Under NESC Rule 232, how is the ground clearance voltage adder calculated for transmission lines exceeding 22 kV?",
     "std": "NESC C2-2023 Table 232-1",
     "cat": "Line Design",
     "options": [
@@ -905,133 +1233,413 @@ const QUIZ_QUESTIONS = [
       "A flat 3.0 feet for all transmission class lines"
     ],
     "correctIndex": 0,
-    "explanation": "NESC Rule 232 mandates a base clearance up to 22 kV plus exactly 0.4 inches (0.033 ft) for every kV in excess of 22 kV, plus an altitude correction for sites above 3,300 ft."
+    "explanation": "NESC Rule 232 mandates a base clearance up to 22 kV plus 0.4 inches (0.033 ft) per kV over 22 kV, plus 3% per 1,000 ft above 3,300 ft altitude."
   },
   {
     "id": "q_02",
-    "question": "Which federal mandate requires hourly ambient-adjusted thermal line ratings (AAR) based on forecasted temperature?",
-    "std": "18 CFR \u00a7 35.28",
+    "question": "Which federal mandate requires transmission providers to implement hourly Ambient-Adjusted Ratings (AAR) based on forecasted ambient air temperature?",
+    "std": "18 CFR § 35.28",
     "cat": "Line Design",
     "options": [
-      "FERC Order 881",
       "NERC CIP-014",
+      "FERC Order 881",
       "FERC Order 1000",
       "OSHA 1910.269"
     ],
-    "correctIndex": 0,
-    "explanation": "FERC Order 881 mandates that transmission providers use hourly ambient-adjusted ratings (AARs) evaluating ambient air temperatures in increments of \u22645\u00b0F."
+    "correctIndex": 1,
+    "explanation": "FERC Order 881 requires hourly Ambient-Adjusted Ratings (AARs) evaluated at ≤5°F temperature bins and separate daytime/nighttime solar heating."
   },
   {
     "id": "q_03",
-    "question": "What is the primary factor that causes aged overhead conductors to have a higher thermal ampacity rating than brand new conductors in IEEE 738?",
+    "question": "Why do weathered overhead conductors generally achieve higher steady-state thermal ampacity than brand-new shiny conductors under IEEE Std 738?",
     "std": "IEEE Std 738 Clause 6",
     "cat": "Line Design",
     "options": [
-      "Emissivity (\u03b5) increases from ~0.23 up to 0.70-0.90 through surface oxidation",
-      "DC electrical resistance decreases as aluminum ages",
-      "Conductor weight increases from soot deposit",
-      "Conductor tensile strength increases over time"
+      "DC electrical resistance decreases as aluminum oxidizes",
+      "Conductor tensile strength increases over service life",
+      "Surface emissivity (ε) increases from ~0.23 up to 0.70–0.90, boosting radiative cooling",
+      "Weathered strands absorb less convective wind drag"
     ],
-    "correctIndex": 0,
-    "explanation": "Weathering and oxidation darken the aluminum surface, raising thermal emissivity (\u03b5) from ~0.23 up to 0.70-0.90, which dramatically accelerates radiative heat cooling (q_r \u221d \u03b5)."
+    "correctIndex": 2,
+    "explanation": "Oxidation darkens aluminum strands, raising emissivity (ε) from ~0.23 to 0.70–0.90, which substantially increases radiative heat dissipation (q_r ∝ ε)."
   },
   {
     "id": "q_04",
-    "question": "According to NACE SP0169, what is the recognized polarized cathodic protection potential criterion for mitigating corrosion on buried steel?",
+    "question": "According to NACE SP0169, what is the primary polarized cathodic protection potential criterion for protecting buried tower steel?",
     "std": "NACE SP0169 / ISO 15589",
     "cat": "Corrosion",
     "options": [
-      "-850 mV DC with respect to a saturated Cu/CuSO4 reference electrode",
-      "-500 mV DC with respect to a silver chloride electrode",
-      "+850 mV DC with respect to a calomel electrode",
-      "0.00 mV neutral potential"
+      "-500 mV DC vs. silver/silver chloride",
+      "+850 mV DC vs. saturated calomel",
+      "0.00 mV neutral potential",
+      "-850 mV DC relative to a saturated Cu/CuSO4 (CSE) reference electrode"
     ],
-    "correctIndex": 0,
-    "explanation": "A negative (cathodic) potential of at least -850 mV (-0.85 V) relative to a saturated copper-copper sulfate reference electrode satisfies full cathodic protection."
+    "correctIndex": 3,
+    "explanation": "A cathodic potential of at least -850 mV (-0.85 V) DC relative to a saturated copper-copper sulfate reference electrode verifies full cathodic protection."
   },
   {
     "id": "q_05",
-    "question": "Under IEEE Std 1243, why is maintaining tower footing resistance below 10-15 Ohms critical?",
+    "question": "Under IEEE Std 1243, why is maintaining tower footing resistance below 10–15 Ω essential on EHV transmission lines?",
     "std": "IEEE Std 1243 / IEEE Std 80",
     "cat": "Lightning and Grounding",
     "options": [
-      "To prevent tower top potential from exceeding insulator CFO and causing backflashover",
-      "To reduce load current flow through ground wires",
-      "To prevent galvanic corrosion on steel lattice members",
-      "To minimize corona audible noise at structure crossarms"
+      "To reduce steady-state 60 Hz load losses",
+      "To keep tower crossarm potential below insulator CFO and prevent backflashover",
+      "To prevent galvanic zinc corrosion on tower legs",
+      "To reduce wet-weather corona audible noise"
     ],
-    "correctIndex": 0,
-    "explanation": "When lightning strikes the shield wire or tower, high footing resistance produces a massive voltage drop (V = I \u00b7 R). If crossarm potential exceeds string CFO, lightning flashes back onto the phase conductor."
+    "correctIndex": 1,
+    "explanation": "During a lightning strike to the shield wire or tower top, high footing resistance drives V = I·R above the insulator Critical Flashover Voltage (CFO), triggering backflashover."
   },
   {
     "id": "q_06",
-    "question": "What aerodynamic phenomenon causes high-frequency (3-120 Hz) micro-vibrations in overhead conductors that can lead to strand fatigue under suspension clamps?",
-    "std": "IEEE Std 563",
+    "question": "What aerodynamic mechanism drives high-frequency (3–120 Hz), low-amplitude conductor strand fatigue adjacent to suspension clamps?",
+    "std": "IEEE Std 563 / IEEE Std 664",
     "cat": "Conductor and Hardware",
     "options": [
-      "Aeolian vibration caused by Karman vortex shedding",
-      "Subconductor wake flutter in bundled phases",
-      "Full-span conductor galloping from asymmetric ice",
-      "Magnetostriction of the steel core"
+      "Aeolian vibration caused by alternating Karman vortex shedding",
+      "Subconductor wake flutter in twin bundles",
+      "Full-span asymmetric ice galloping",
+      "Magnetostriction in the galvanized steel core"
     ],
     "correctIndex": 0,
-    "explanation": "Aeolian vibration is caused by alternating Karman vortices shedding in light, steady winds (1 to 7 m/s) at Strouhal frequency f = (0.185 \u00b7 V) / D, damped using Stockbridge dampers."
+    "explanation": "Light steady laminar winds (1–7 m/s) shed alternating Karman vortices at Strouhal frequency f = 0.185·V/D, mitigated with Stockbridge dampers."
   },
   {
     "id": "q_07",
-    "question": "What is the primary operational advantage of HTLS ACCC (Aluminum Conductor Composite Core) over traditional ACSR?",
+    "question": "What is the primary operational benefit of HTLS ACCC (Aluminum Conductor Composite Core) over conventional ACSR?",
     "std": "ASTM B987 / CIGRE TB 498",
     "cat": "Conductor and Hardware",
     "options": [
-      "Operates at up to 180\u00b0C continuous with near-zero thermal elongation sag",
-      "Weighs 50% more to resist blowout wind sway",
-      "Eliminates the need for any vibration dampers",
-      "Eliminates all corona discharge up to 765 kV"
+      "Weighs twice as much to resist blowout wind sway",
+      "Eliminates the need for vibration dampers on all spans",
+      "Operates up to ~180°C continuous with minimal thermal sag elongation",
+      "Eliminates corona discharge above 500 kV without bundling"
     ],
-    "correctIndex": 0,
-    "explanation": "ACCC conductors utilize a carbon-glass composite core with an exceptionally low thermal expansion coefficient, enabling operation up to 180\u00b0C (doubling ampacity) without violating ground clearances."
+    "correctIndex": 2,
+    "explanation": "ACCC's carbon-glass composite core has an ultra-low thermal expansion coefficient, allowing near-2× ampacity upgrades without violating ground clearances."
   },
   {
     "id": "q_08",
-    "question": "Under FAA Advisory Circular AC 70/7460-1, at what structure height above ground level (AGL) does aviation marking and lighting become mandatory?",
-    "std": "14 CFR Part 77 / FAA AC 70/7460-1",
+    "question": "Under FAA 14 CFR Part 77, at what general structure height Above Ground Level (AGL) does FAA obstruction notice become mandatory regardless of airport proximity?",
+    "std": "14 CFR Part 77 / AC 70/7460-1M",
     "cat": "Right-of-Way and Environment",
     "options": [
-      "200 feet (61 meters) AGL",
-      "100 feet (30.5 meters) AGL",
-      "350 feet (107 meters) AGL",
-      "500 feet (152 meters) AGL"
+      "100 feet (30.5 m) AGL",
+      "150 feet (45.7 m) AGL",
+      "350 feet (107 m) AGL",
+      "200 feet (61 m) AGL"
     ],
-    "correctIndex": 0,
-    "explanation": "Any structure that exceeds 200 feet AGL (or breaches airport imaginary approach surfaces) requires FAA notification and compliant aviation obstruction marking and lighting."
+    "correctIndex": 3,
+    "explanation": "Any structure exceeding 200 ft AGL—or penetrating airport 100:1 / 50:1 imaginary surfaces—requires FAA Form 7460-1 filing and marking/lighting review."
   },
   {
     "id": "q_09",
-    "question": "In OSHA 1910.269, what are the two distinct components that sum together to establish the Minimum Approach Distance (MAD)?",
-    "std": "29 CFR \u00a7 1910.269",
+    "question": "In OSHA 29 CFR 1910.269, what two components sum to form the Minimum Approach Distance (MAD) for live-line transmission work?",
+    "std": "29 CFR § 1910.269 / IEEE Std 516",
     "cat": "Inspection and Assessment",
     "options": [
-      "Minimum Electrical Component (air breakdown) + Inadvertent Movement Buffer (2 ft / 0.61 m)",
-      "Physical arm reach + Step potential buffer",
-      "Conductor sag depth + Blowout angle buffer",
-      "Arc flash boundary + Flash protection boundary"
+      "Physical arm reach + step potential radius",
+      "Electrical air breakdown distance (D_E) + Inadvertent movement ergonomic buffer (2 ft / 0.61 m)",
+      "Mid-span sag depth + blowout sway angle",
+      "Arc flash boundary + limited approach boundary"
     ],
-    "correctIndex": 0,
-    "explanation": "MAD equals the electrical component (dielectric air breakdown distance based on maximum transient overvoltage) plus an inadvertent movement buffer of 2 feet (0.61 meters)."
+    "correctIndex": 1,
+    "explanation": "MAD = D_E (altitude- and surge-adjusted electrical air gap) + D_M (2.0 ft / 0.61 m ergonomic allowance for inadvertent worker movement)."
   },
   {
     "id": "q_10",
-    "question": "Under NACE SP0177, what is the maximum recommended steady-state AC touch voltage permitted on above-ground pipeline appurtenances collocated on a power line ROW?",
+    "question": "Under NACE SP0177, what is the maximum allowable steady-state AC touch voltage on above-ground metallic appurtenances of a collocated pipeline?",
     "std": "NACE SP0177 / IEEE Std 80",
     "cat": "Right-of-Way and Environment",
     "options": [
-      "15 Volts AC",
       "50 Volts AC",
       "120 Volts AC",
+      "15 Volts AC",
       "5 Volts AC"
     ],
+    "correctIndex": 2,
+    "explanation": "NACE SP0177 limits steady-state AC touch voltage on accessible metallic pipeline structures within a shared corridor to ≤15 V AC."
+  },
+  {
+    "id": "q_11",
+    "question": "What are the NESC Rule 250B Heavy Loading District radial glaze ice thickness, wind pressure, and additive constant K?",
+    "std": "NESC C2-2023 Table 250-1",
+    "cat": "Line Design",
+    "options": [
+      "0.50 in radial ice, 4.0 psf wind, K = 0.30 lb/ft at 0°F",
+      "0.25 in radial ice, 6.0 psf wind, K = 0.20 lb/ft at 15°F",
+      "1.00 in radial ice, 9.0 psf wind, K = 0.50 lb/ft at 0°F",
+      "0.00 in ice, 9.0 psf wind, K = 0.05 lb/ft at 30°F"
+    ],
     "correctIndex": 0,
-    "explanation": "NACE SP0177 stipulates that steady-state AC touch voltages on metallic pipeline structures accessible to personnel must not exceed 15 V AC to prevent electrical shock."
+    "explanation": "NESC Heavy District prescribes 0.50 in radial ice, 4.0 psf wind, 0°F temperature, and K = 0.30 lb/ft."
+  },
+  {
+    "id": "q_12",
+    "question": "For a level dead-end section containing spans of unequal length, how is the Ruling Span (S_r) computed?",
+    "std": "NESC Section 25 / ASCE 74",
+    "cat": "Line Design",
+    "options": [
+      "Arithmetic mean of all spans: Σ(S_i) / N",
+      "Square root of the sum of cubes divided by sum of spans: √[Σ(S_i³) / Σ(S_i)]",
+      "Maximum single span multiplied by 0.85",
+      "Geometric mean of the shortest and longest spans"
+    ],
+    "correctIndex": 1,
+    "explanation": "Ruling span S_r = √[Σ(S_i³) / Σ(S_i)] accurately weights longer spans because thermal and elastic sag changes scale with span length cubed."
+  },
+  {
+    "id": "q_13",
+    "question": "In a transmission structure running angle of θ degrees with horizontal conductor tension H on both sides, what is the transverse angle pull per phase?",
+    "std": "ASCE Manual 74 / NESC 252",
+    "cat": "Line Design",
+    "options": [
+      "H · cos(θ)",
+      "H · tan(θ)",
+      "2 · H · sin(θ / 2)",
+      "H · sin(θ)"
+    ],
+    "correctIndex": 2,
+    "explanation": "Vector summation of equal tensions H deflected by angle θ produces a resultant bisecting angle pull of 2·H·sin(θ/2)."
+  },
+  {
+    "id": "q_14",
+    "question": "What happens when a valley transmission tower experiences a negative weight span under cold temperature conditions?",
+    "std": "ASCE Manual 74",
+    "cat": "Line Design",
+    "options": [
+      "The phase conductor exerts net upward lift (uplift) on the suspension insulator string",
+      "The horizontal tension drops to zero",
+      "The tower footing resistance doubles",
+      "The conductor ampacity decreases by 30%"
+    ],
+    "correctIndex": 0,
+    "explanation": "Negative weight span means the low point of the catenary falls outside the tower, creating uplift that can invert suspension strings unless hold-down weights or dead-end clamps are installed."
+  },
+  {
+    "id": "q_15",
+    "question": "What is the Surge Impedance Loading (SIL) relationship for a lossless three-phase overhead transmission line?",
+    "std": "EPRI Red Book",
+    "cat": "Conductor and Hardware",
+    "options": [
+      "SIL = V_LL · Z_c",
+      "SIL = Z_c / V_LL²",
+      "SIL = √3 · V_LL / Z_c",
+      "SIL = V_LL² / Z_c"
+    ],
+    "correctIndex": 3,
+    "explanation": "Three-phase SIL (in MW) equals V_LL² (in kV²) divided by characteristic surge impedance Z_c (in Ω)."
+  },
+  {
+    "id": "q_16",
+    "question": "How does bundling phase conductors into 2, 3, or 4 subconductors affect EHV line electrical performance?",
+    "std": "EPRI Red Book Chapter 3 & 6",
+    "cat": "Conductor and Hardware",
+    "options": [
+      "Increases series inductive reactance and increases corona noise",
+      "Lowers surface electric field gradient (reducing corona noise) and lowers inductive reactance (raising SIL)",
+      "Doubles surge impedance Z_c and halves charging MVAR",
+      "Eliminates the need for shield wires"
+    ],
+    "correctIndex": 1,
+    "explanation": "Bundling expands the effective GMR, lowering X_L, decreasing Z_c (boosting SIL), and drastically cutting surface voltage gradient to suppress rain corona audible noise."
+  },
+  {
+    "id": "q_17",
+    "question": "Why is ACSR/TW (Trapezoidal Wire) selected over round-strand ACSR on wind-limited corridors?",
+    "std": "ASTM B779",
+    "cat": "Conductor and Hardware",
+    "options": [
+      "It eliminates the steel core completely",
+      "It can run continuously at 250°C",
+      "Its compact fill factor yields ~10% smaller diameter for the same kcmil, lowering wind & ice loads",
+      "It requires zero tension stringing equipment"
+    ],
+    "correctIndex": 2,
+    "explanation": "Trapezoidal strands eliminate interstitial air voids, achieving smaller outer diameter (reducing transverse wind/ice load) for equal aluminum cross-section."
+  },
+  {
+    "id": "q_18",
+    "question": "Which IEC 60815 specific creepage distance is typically specified for 'Heavy' industrial or coastal marine pollution zones?",
+    "std": "IEC 60815-1",
+    "cat": "Conductor and Hardware",
+    "options": [
+      "16 mm/kV (L-L)",
+      "20 mm/kV (L-L)",
+      "25 mm/kV (L-L)",
+      "10 mm/kV (L-L)"
+    ],
+    "correctIndex": 2,
+    "explanation": "IEC 60815 assigns 16 mm/kV (Light), 20 mm/kV (Medium), 25 mm/kV (Heavy), and 31 mm/kV (Very Heavy) based on maximum system L-L voltage."
+  },
+  {
+    "id": "q_19",
+    "question": "Per IEEE Std 524, what is the minimum recommended stringing block sheave root diameter for pulling/angle blocks or HTLS conductors?",
+    "std": "IEEE Std 524-2016 Section 9",
+    "cat": "Construction and Stringing",
+    "options": [
+      "20 × conductor outside diameter",
+      "8 × conductor outside diameter",
+      "10 × conductor outside diameter",
+      "35 × conductor outside diameter"
+    ],
+    "correctIndex": 0,
+    "explanation": "IEEE Std 524 recommends a minimum root diameter of 20×d for angle, end-pulling, and HTLS (ACSS/ACCC) blocks to avoid birdcaging and strand fatigue."
+  },
+  {
+    "id": "q_20",
+    "question": "Why is a guy wire lead-to-height ratio below 0.58 (guy angle > 60° from horizontal) discouraged on wood or steel dead-end poles?",
+    "std": "NESC Table 253-1 / RUS 1724E-200",
+    "cat": "Construction and Stringing",
+    "options": [
+      "It decreases guy tension below minimum preload",
+      "It sharply increases guy tension and transfers severe axial down-thrust that can buckle the pole",
+      "It increases lightning shielding angle",
+      "It violates FAA Part 77 imaginary approach surfaces"
+    ],
+    "correctIndex": 1,
+    "explanation": "Because guy tension scales as 1/cos(θ) and pole vertical thrust scales as tan(θ), steep guy angles (>60°) overload both the anchor strand and pole column buckling capacity."
+  },
+  {
+    "id": "q_21",
+    "question": "In Broms' analytical method for a rigid drilled pier in cohesive clay, how is the uppermost soil zone treated?",
+    "std": "IEEE Std 691 / ASCE Manual 113",
+    "cat": "Construction and Stringing",
+    "options": [
+      "Soil passive resistance is doubled in the top 3 feet",
+      "Only skin friction is considered for overturning",
+      "Lateral soil resistance in the top 1.5 × shaft diameter (1.5·B) is neglected",
+      "Clay is modeled using a 35° friction angle"
+    ],
+    "correctIndex": 2,
+    "explanation": "Broms' cohesive clay model neglects lateral resistance in the top 1.5·B depth to account for surface desiccation cracking, frost heave, and soil gap formation."
+  },
+  {
+    "id": "q_22",
+    "question": "What is the purpose of a 'running ground' (traveling ground) during overhead conductor tension stringing?",
+    "std": "IEEE Std 524 / OSHA 1910.269",
+    "cat": "Construction and Stringing",
+    "options": [
+      "To measure tower footing resistance while pulling",
+      "To increase bullwheel back-tension automatically",
+      "To lubricate aluminum strands passing through sheaves",
+      "To safely drain induced AC voltages and static charge on moving wires near energized lines"
+    ],
+    "correctIndex": 3,
+    "explanation": "Running grounds maintain continuous low-impedance bonding between the moving conductor/pulling line and earth to protect stringing crews from electromagnetic/electrostatic induction."
+  },
+  {
+    "id": "q_23",
+    "question": "Under ISO 9223 atmospheric corrosivity classification, which category corresponds to severe coastal marine surf or heavy chemical industrial exposure?",
+    "std": "ISO 9223 / ASTM A123",
+    "cat": "Corrosion",
+    "options": [
+      "C1 / C2",
+      "C5 / CX",
+      "C3",
+      "Grade B"
+    ],
+    "correctIndex": 1,
+    "explanation": "ISO 9223 classifies C5 (Very High) and CX (Extreme) as harsh coastal/offshore or chemical industrial environments where hot-dip zinc depletes >4.2 µm/yr."
+  },
+  {
+    "id": "q_24",
+    "question": "In AC interference corrosion on buried steel (ISO 18086 / NACE SP0106), above what AC current density (i_AC) at a coating holiday does severe accelerated pitting occur?",
+    "std": "ISO 18086 / NACE SP0106",
+    "cat": "Corrosion",
+    "options": [
+      "1 A/m²",
+      "5 A/m²",
+      "30 to 100 A/m²",
+      "500 A/m²"
+    ],
+    "correctIndex": 2,
+    "explanation": "ISO 18086 notes AC corrosion risk rises sharply above 30 A/m² and becomes severe above 100 A/m² even when DC cathodic protection meets -850 mV."
+  },
+  {
+    "id": "q_25",
+    "question": "During wood pole structural assessment, why does external shell decay reduce remaining bending strength much faster than internal heartwood hollowing of the same thickness?",
+    "std": "NESC Rule 261 / ANSI O5.1",
+    "cat": "Inspection and Assessment",
+    "options": [
+      "Section modulus scales with the cube of outer diameter (D³), so outer wood fibers carry the highest bending stress",
+      "Heartwood carries 90% of pole bending load",
+      "External decay lowers soil resistivity around the pole butt",
+      "Internal decay strengthens the outer shell through case hardening"
+    ],
+    "correctIndex": 0,
+    "explanation": "Bending stress is maximized at the outermost perimeter; losing outer diameter reduces section modulus as (D_eff / D_0)³, whereas an inner hollow core removes low-stress wood near the neutral axis."
+  },
+  {
+    "id": "q_26",
+    "question": "Which hardware mitigation is most effective for preventing mid-span phase-to-phase clash during severe asymmetric ice galloping?",
+    "std": "EPRI Orange Book / CIGRE TB 322",
+    "cat": "Inspection and Assessment",
+    "options": [
+      "Installing smaller Stockbridge vibration dampers",
+      "Installing insulated Interphase Spacers (IPS) at 1/3 and 2/3 span points",
+      "Painting the conductor matte black",
+      "Lowering tower footing resistance below 5 Ω"
+    ],
+    "correctIndex": 1,
+    "explanation": "Interphase spacers physically couple adjacent phases while maintaining electrical insulation, preventing phases from clashing out-of-phase during high-amplitude galloping."
+  },
+  {
+    "id": "q_27",
+    "question": "In a Wenner 4-point soil resistivity survey with equal probe spacing 'a' and measured resistance 'R', what is the apparent soil resistivity ρ?",
+    "std": "IEEE Std 81",
+    "cat": "Lightning and Grounding",
+    "options": [
+      "ρ = R / (2 · π · a)",
+      "ρ = π · a² · R",
+      "ρ = 2 · π · a · R",
+      "ρ = 4 · π · R / a"
+    ],
+    "correctIndex": 2,
+    "explanation": "IEEE Std 81 defines Wenner apparent soil resistivity as ρ = 2·π·a·R (Ω·m when 'a' is in meters), probing soil roughly to depth 'a'."
+  },
+  {
+    "id": "q_28",
+    "question": "Why do overhead transmission lines typically target a negative or low (<15°–20°) lightning shielding angle?",
+    "std": "IEEE Std 1243 / Electrogeometric Model",
+    "cat": "Lightning and Grounding",
+    "options": [
+      "To increase phase-to-phase capacitance",
+      "To prevent high-current lightning strokes from bypassing the shield wire and striking phase conductors directly",
+      "To reduce mechanical wind load on the crossarm",
+      "To eliminate the need for tower grounding"
+    ],
+    "correctIndex": 1,
+    "explanation": "Per the Armstrong-Whitehead Electrogeometric Model (EGM), smaller or negative shielding angles narrow the exposed arc on outer phase conductors, driving SFFOR near zero."
+  },
+  {
+    "id": "q_29",
+    "question": "Under NERC Reliability Standard FAC-003-4, what equation forms the engineering basis for Table 2 Minimum Vegetation Clearance Distances (MVCD)?",
+    "std": "NERC FAC-003-4",
+    "cat": "Right-of-Way and Environment",
+    "options": [
+      "Gallet switching-surge air gap flashover equation with altitude correction",
+      "Stefan-Boltzmann blackbody radiation equation",
+      "Romanoff underground soil pitting power law",
+      "Euler column buckling equation"
+    ],
+    "correctIndex": 0,
+    "explanation": "NERC FAC-003-4 derives its MVCD values from the Gallet air-gap flashover equation using switching surge factor T and IEEE 516 altitude air density correction."
+  },
+  {
+    "id": "q_30",
+    "question": "Why does FAA AC 70/7460-1M require 36-inch spherical marker balls on the highest wire of long river or canyon transmission crossings?",
+    "std": "FAA AC 70/7460-1M Chapter 12",
+    "cat": "Right-of-Way and Environment",
+    "options": [
+      "To damp aeolian vortex vibration across water spans",
+      "To balance phase impedance on long spans",
+      "To visually alert low-flying aircraft to thin overhead wires that blend into terrain/water backgrounds",
+      "To melt glaze ice off the overhead ground wire"
+    ],
+    "correctIndex": 2,
+    "explanation": "Thin shield wires and OPGW are nearly invisible to low-altitude pilots over waterways and canyons; alternating aviation orange/white/yellow 36\" spheres spaced ≤200 ft provide visual warning."
   }
 ];
 
@@ -1094,6 +1702,7 @@ function setupCategoryNavigation() {
         lightning: "footing_resistance",
         conductor: "conductor_db",
         row_env: "emf_profile",
+        construction: "stringing_block",
         glossary: "all",
         study: "all"
       };
@@ -1115,6 +1724,42 @@ function setupGlobalSearch() {
   });
 }
 
+const ALL_WEB_TOOLS = [
+  { cat: "line_design", id: "catenary", label: "Catenary Sag & Tension", kw: "sag tension catenary clearance ieee 738" },
+  { cat: "line_design", id: "nesc_loading", label: "NESC 250 Ice/Wind & Running Angle", kw: "nesc 250b heavy ice wind angle grade b" },
+  { cat: "line_design", id: "ruling_span", label: "Ruling Span Calculator", kw: "ruling equivalent span dead end" },
+  { cat: "line_design", id: "blowout", label: "Blowout & Sway Simulator", kw: "wind blowout sway swing horizontal displacement" },
+  { cat: "line_design", id: "ampacity", label: "IEEE 738 Thermal Ampacity", kw: "ampacity ieee 738 thermal heat balance mva" },
+  { cat: "line_design", id: "ferc_aar", label: "FERC Order 881 AAR", kw: "ferc 881 aar ambient adjusted rating hourly solar" },
+  { cat: "line_design", id: "emissivity", label: "Emissivity & Solar Absorptivity", kw: "emissivity absorptivity surface weathering coated" },
+  { cat: "line_design", id: "nesc_clearance", label: "NESC Rule 232 Ground Clearance", kw: "nesc 232 road highway railroad clearance altitude" },
+  { cat: "corrosion", id: "zinc_life", label: "Zinc Galvanizing Life (ISO 9223)", kw: "zinc galvanizing iso 9223 corrosion" },
+  { cat: "corrosion", id: "soil_anchor", label: "Soil Anchor Corrosion", kw: "soil anchor romanoff pitting" },
+  { cat: "corrosion", id: "ac_corrosion", label: "AC Interference Corrosion", kw: "ac corrosion holiday nace iso 18086" },
+  { cat: "corrosion", id: "cp_anode", label: "Cathodic Protection Anode", kw: "cathodic protection anode magnesium zinc" },
+  { cat: "inspection", id: "defect_matrix", label: "Defect Priority Matrix", kw: "defect priority dsi inspection matrix" },
+  { cat: "inspection", id: "wood_pole", label: "Wood Pole Remaining Strength", kw: "wood pole shell decay hollow ansi o5.1" },
+  { cat: "inspection", id: "lattice_buckling", label: "Lattice Member Buckling", kw: "lattice steel tower buckling asce 10" },
+  { cat: "inspection", id: "galloping", label: "Galloping Ellipse & Phase Clash", kw: "galloping ellipse ice phase clash spacer" },
+  { cat: "inspection", id: "osha_mad", label: "OSHA 1910.269 Live-Line MAD", kw: "osha 1910.269 mad minimum approach distance ieee 516" },
+  { cat: "lightning", id: "footing_resistance", label: "Tower Footing Grounding", kw: "footing resistance counterpoise ground rod" },
+  { cat: "lightning", id: "shielding_angle", label: "Lightning Shielding Angle", kw: "shielding angle sffor egm rolling sphere" },
+  { cat: "lightning", id: "backflashover", label: "Backflashover Rate (BFOR)", kw: "backflashover cfo lightning outage" },
+  { cat: "lightning", id: "wenner_test", label: "Wenner 4-Pin Soil Resistivity", kw: "wenner soil resistivity ieee 81" },
+  { cat: "conductor", id: "conductor_db", label: "Conductor Reference Database (67)", kw: "conductor database acsr acss accc accr aaac aac tw ohgw opgw drake hawk" },
+  { cat: "conductor", id: "line_impedance", label: "3-Phase Line Impedance & SIL", kw: "impedance sil surge impedance loading reactance charging mvar" },
+  { cat: "conductor", id: "aeolian_vibration", label: "Aeolian Damper Placement", kw: "aeolian vibration stockbridge damper strouhal" },
+  { cat: "conductor", id: "insulator_string", label: "Insulator String Creepage", kw: "insulator creepage iec 60815 discs bells" },
+  { cat: "row_env", id: "emf_profile", label: "EMF Ground-Level Profiler", kw: "emf electric magnetic field icnirp ieee 644" },
+  { cat: "row_env", id: "row_width", label: "ROW Corridor Width (NESC 234)", kw: "row right of way corridor width nesc 234" },
+  { cat: "row_env", id: "nerc_mvcd", label: "NERC FAC-003-4 MVCD Vegetation", kw: "nerc fac 003 mvcd vegetation gallet tree" },
+  { cat: "row_env", id: "faa_obstruction", label: "FAA Part 77 Tower Marking & Lighting", kw: "faa part 77 obstruction aviation marking spheres balls beacon" },
+  { cat: "row_env", id: "corona_noise", label: "Corona & Audible Noise", kw: "corona noise radio interference epri" },
+  { cat: "construction", id: "stringing_block", label: "Stringing Block Load (IEEE 524)", kw: "stringing block sheave traveler pulling ieee 524 birdcaging" },
+  { cat: "construction", id: "guy_anchor", label: "Guy Wire Tension & Anchor Sizing", kw: "guy wire anchor ehs strand pole compression lead height" },
+  { cat: "construction", id: "drilled_pier", label: "Drilled Pier / Caisson (Broms)", kw: "drilled pier caisson foundation broms clay sand ieee 691" }
+];
+
 function renderCurrentView() {
   const contentArea = document.getElementById("contentArea");
   if (currentCategory === "glossary") {
@@ -1130,13 +1775,16 @@ function renderCurrentView() {
   const categoryConfig = {
     line_design: {
       title: "Line Design",
-      desc: "Catenary sag, NESC 250 ice/wind & angle loads, ruling span, blowout & ampacity",
+      desc: "Catenary sag, NESC 250/232, FERC Order 881 AAR, emissivity, ruling span, blowout & IEEE 738 ampacity",
       tools: [
         { id: "catenary", label: "Catenary Sag" },
         { id: "nesc_loading", label: "NESC 250 Ice/Wind" },
         { id: "ruling_span", label: "Ruling Span" },
         { id: "blowout", label: "Blowout & Sway" },
-        { id: "ampacity", label: "IEEE 738 Ampacity" }
+        { id: "ampacity", label: "IEEE 738 Ampacity" },
+        { id: "ferc_aar", label: "FERC Order 881 AAR" },
+        { id: "emissivity", label: "Emissivity" },
+        { id: "nesc_clearance", label: "NESC 232 Clearance" }
       ]
     },
     corrosion: {
@@ -1151,12 +1799,13 @@ function renderCurrentView() {
     },
     inspection: {
       title: "Inspection & Assessment",
-      desc: "Defect priority matrix, pole sounding, member buckling & galloping ellipses",
+      desc: "Defect priority matrix, pole sounding, lattice buckling, galloping ellipses & OSHA 1910.269 MAD",
       tools: [
         { id: "defect_matrix", label: "Defect Priority Matrix" },
         { id: "wood_pole", label: "Wood Pole Shell" },
         { id: "lattice_buckling", label: "Lattice Buckling" },
-        { id: "galloping", label: "Galloping Ellipse" }
+        { id: "galloping", label: "Galloping Ellipse" },
+        { id: "osha_mad", label: "OSHA 1910.269 MAD" }
       ]
     },
     lightning: {
@@ -1171,9 +1820,9 @@ function renderCurrentView() {
     },
     conductor: {
       title: "Conductor & Hardware",
-      desc: "21-conductor ACSR/ACSS/OHGW database, 3-phase SIL impedance, dampers & creepage",
+      desc: `${CONDUCTORS.length}-conductor ACSR/TW/ACSS/AAAC/AAC/ACCC/OHGW/OPGW database, 3-phase SIL impedance, dampers & creepage`,
       tools: [
-        { id: "conductor_db", label: "Conductor Database" },
+        { id: "conductor_db", label: `Conductor DB (${CONDUCTORS.length})` },
         { id: "line_impedance", label: "Impedance & SIL" },
         { id: "aeolian_vibration", label: "Aeolian Damper" },
         { id: "insulator_string", label: "Insulator Creepage" }
@@ -1181,11 +1830,22 @@ function renderCurrentView() {
     },
     row_env: {
       title: "Right-of-Way & Environment",
-      desc: "Ground EMF profiler, ROW corridor width & corona noise",
+      desc: "Ground EMF profiler, NESC 234 ROW width, NERC FAC-003 MVCD, FAA Part 77 marking & corona noise",
       tools: [
         { id: "emf_profile", label: "EMF Profiler" },
         { id: "row_width", label: "ROW Corridor Width" },
+        { id: "nerc_mvcd", label: "NERC FAC-003 MVCD" },
+        { id: "faa_obstruction", label: "FAA Tower Marking" },
         { id: "corona_noise", label: "Corona & Noise" }
+      ]
+    },
+    construction: {
+      title: "Construction & Stringing",
+      desc: "IEEE 524 stringing block loads, NESC Grade B guy & anchor sizing, and Broms drilled pier foundations",
+      tools: [
+        { id: "stringing_block", label: "Stringing Block (IEEE 524)" },
+        { id: "guy_anchor", label: "Guy & Anchor Sizing" },
+        { id: "drilled_pier", label: "Drilled Pier (Broms)" }
       ]
     }
   }[currentCategory];
@@ -1215,7 +1875,7 @@ window.selectSubTool = function(toolId) {
   currentTool = toolId;
   const subBtns = document.querySelectorAll(".sub-tab-btn");
   subBtns.forEach(btn => btn.classList.remove("active"));
-  const activeBtn = Array.from(subBtns).find(b => b.getAttribute("onclick")?.includes(toolId));
+  const activeBtn = Array.from(subBtns).find(b => b.getAttribute("onclick")?.includes(`'${toolId}'`));
   if (activeBtn) activeBtn.classList.add("active");
   renderToolWorkspace(document.getElementById("toolWorkspace"));
 };
@@ -1226,6 +1886,9 @@ function renderToolWorkspace(container) {
   else if (currentTool === "ruling_span") renderRulingSpanTool(container);
   else if (currentTool === "blowout") renderBlowoutTool(container);
   else if (currentTool === "ampacity") renderAmpacityTool(container);
+  else if (currentTool === "ferc_aar") renderFercAarTool(container);
+  else if (currentTool === "emissivity") renderEmissivityTool(container);
+  else if (currentTool === "nesc_clearance") renderNescClearanceTool(container);
   else if (currentTool === "zinc_life") renderZincLifeTool(container);
   else if (currentTool === "soil_anchor") renderSoilAnchorTool(container);
   else if (currentTool === "ac_corrosion") renderAcCorrosionTool(container);
@@ -1234,6 +1897,7 @@ function renderToolWorkspace(container) {
   else if (currentTool === "wood_pole") renderWoodPoleTool(container);
   else if (currentTool === "lattice_buckling") renderLatticeBucklingTool(container);
   else if (currentTool === "galloping") renderGallopingEllipseTool(container);
+  else if (currentTool === "osha_mad") renderOshaMadTool(container);
   else if (currentTool === "footing_resistance") renderFootingTool(container);
   else if (currentTool === "shielding_angle") renderShieldingTool(container);
   else if (currentTool === "backflashover") renderBackflashoverTool(container);
@@ -1244,7 +1908,12 @@ function renderToolWorkspace(container) {
   else if (currentTool === "insulator_string") renderInsulatorTool(container);
   else if (currentTool === "emf_profile") renderEmfTool(container);
   else if (currentTool === "row_width") renderRowWidthTool(container);
+  else if (currentTool === "nerc_mvcd") renderNercMvcdTool(container);
+  else if (currentTool === "faa_obstruction") renderFaaObstructionTool(container);
   else if (currentTool === "corona_noise") renderCoronaTool(container);
+  else if (currentTool === "stringing_block") renderStringingBlockTool(container);
+  else if (currentTool === "guy_anchor") renderGuyAnchorTool(container);
+  else if (currentTool === "drilled_pier") renderDrilledPierTool(container);
 }
 
 // ======================== TOOL IMPLEMENTATIONS ========================
@@ -1270,6 +1939,10 @@ function renderCatenaryTool(container) {
             <span class="preset-chip" onclick="setVal('catSpan', 800)">800 ft</span>
             <span class="preset-chip" onclick="setVal('catSpan', 1200)">1200 ft</span>
           </div>
+        </div>
+        <div class="form-group">
+          <label>Quick-Load Conductor Preset (${CONDUCTORS.length} types)</label>
+          <select id="catCondPreset">${conductorSelectOptionsHtml("Drake", false)}</select>
         </div>
         <div class="form-group">
           <label>Conductor Weight (w)</label>
@@ -1373,6 +2046,14 @@ function renderCatenaryTool(container) {
     drawCatenaryCanvas(span, sag, clearance);
   };
 
+  document.getElementById("catCondPreset").addEventListener("change", (e) => {
+    const c = CONDUCTORS[parseInt(e.target.value)];
+    if (c) {
+      document.getElementById("catWeight").value = c.wtLbFt;
+      document.getElementById("catTension").value = Math.round(c.rbsLbf * 0.20);
+      calculate();
+    }
+  });
   ["catSpan", "catWeight", "catTension", "catHeight"].forEach(id => {
     document.getElementById(id).addEventListener("input", calculate);
   });
@@ -1492,6 +2173,10 @@ function renderBlowoutTool(container) {
         <h3>Wind Blowout & Sway Simulator</h3>
         <p class="panel-desc">Calculates transverse conductor swing angle and lateral displacement</p>
         <div class="form-group">
+          <label>Quick-Load Conductor Preset (${CONDUCTORS.length} types)</label>
+          <select id="blowCondPreset">${conductorSelectOptionsHtml("Drake", false)}</select>
+        </div>
+        <div class="form-group">
           <label>Conductor Diameter (d)</label>
           <div class="input-with-unit">
             <input type="number" id="blowDiam" value="1.108" step="0.01">
@@ -1564,6 +2249,14 @@ function renderBlowoutTool(container) {
     document.getElementById("blowRowBadge").textContent = `Recommended corridor margin: at least ${(disp + 10).toFixed(1)} ft`;
   };
 
+  document.getElementById("blowCondPreset").addEventListener("change", (e) => {
+    const c = CONDUCTORS[parseInt(e.target.value)];
+    if (c) {
+      document.getElementById("blowDiam").value = c.diamIn;
+      document.getElementById("blowWt").value = c.wtLbFt;
+      calc();
+    }
+  });
   ["blowDiam", "blowWt", "blowWind", "blowSag"].forEach(id => {
     document.getElementById(id).addEventListener("input", calc);
   });
@@ -1576,7 +2269,11 @@ function renderAmpacityTool(container) {
     <div class="tool-workspace">
       <div class="panel">
         <h3>IEEE Std 738 Thermal Ampacity</h3>
-        <p class="panel-desc">Steady-state heat balance for Drake 795 ACSR (d = 28.1 mm)</p>
+        <p class="panel-desc">Steady-state heat balance across all ${CONDUCTORS.length} standard overhead conductors</p>
+        <div class="form-group">
+          <label>Conductor Selection</label>
+          <select id="ampCond">${conductorSelectOptionsHtml("Drake", true)}</select>
+        </div>
         <div class="form-group">
           <label>Max Conductor Operating Temp</label>
           <div class="input-with-unit">
@@ -1617,12 +2314,14 @@ function renderAmpacityTool(container) {
   `;
 
   const calc = () => {
+    const c = CONDUCTORS[parseInt(document.getElementById("ampCond").value)] || CONDUCTORS[1];
     const tc = parseFloat(document.getElementById("ampTc").value) || 75;
     const ta = parseFloat(document.getElementById("ampTa").value) || 35;
     const v = parseFloat(document.getElementById("ampWind").value) || 0.61;
-    const dMeters = 0.0281;
+    const dMeters = (c.diamIn * 25.4) / 1000.0;
     const deltaT = Math.max(1, tc - ta);
-    const rPerMeter = 0.072 / 1000.0;
+    const r75OhmPerKm = c.r75 / 1.60934;
+    const rPerMeter = (r75OhmPerKm * (1 + 0.00403 * (tc - 75))) / 1000.0;
 
     const reynolds = (dMeters * v * 1.2) / 1.81e-5;
     const qc = (1.01 + 0.371 * Math.pow(reynolds, 0.52)) * 0.0242 * deltaT;
@@ -1630,13 +2329,18 @@ function renderAmpacityTool(container) {
     const qs = 0.8 * 1000 * dMeters;
 
     const net = Math.max(0, qc + qr - qs);
-    const amps = Math.sqrt(net / rPerMeter);
+    const amps = Math.sqrt(net / Math.max(1e-6, rPerMeter));
     const mva230 = (Math.sqrt(3) * 230 * amps) / 1000;
 
     document.getElementById("ampResAmps").textContent = Math.round(amps);
-    document.getElementById("ampResMva").textContent = `3-Phase 230kV Capacity: ${mva230.toFixed(1)} MVA`;
+    document.getElementById("ampResMva").textContent = `${c.codeWord} (${c.type}) • 230 kV 3-Phase: ${mva230.toFixed(1)} MVA`;
   };
 
+  document.getElementById("ampCond").addEventListener("change", (e) => {
+    const c = CONDUCTORS[parseInt(e.target.value)];
+    if (c && c.maxTempC) document.getElementById("ampTc").value = c.maxTempC;
+    calc();
+  });
   ["ampTc", "ampTa", "ampWind"].forEach(id => {
     document.getElementById(id).addEventListener("input", calc);
   });
@@ -2415,35 +3119,51 @@ function renderWennerTool(container) {
   calc();
 }
 
-// 16. Conductor Database Tool
+// 16. Conductor Database Tool (67 Conductors Across 9 Families)
 function renderConductorDbTool(container) {
+  let activeType = "All";
+  let searchText = "";
+
   container.innerHTML = `
     <div class="panel" style="margin-bottom: 20px;">
-      <h3>Standard Conductor Database</h3>
-      <p class="panel-desc">ASTM B232 / B856 specifications for overhead conductors</p>
+      <h3>Standard Conductor Database (${CONDUCTORS.length} Conductors)</h3>
+      <p class="panel-desc">ASTM B232 / B779 / B856 / B399 / B231 / B987 specifications for ACSR, ACSR/TW, ACSS, AAAC, AAC, ACCC, ACCR, OHGW & OPGW</p>
+      <div class="filter-chip-row" id="condTypeChips">
+        ${CONDUCTOR_TYPES.map(t => `<button class="filter-chip ${t === "All" ? "active" : ""}" data-type="${t}">${t}</button>`).join("")}
+      </div>
       <div class="form-group">
-        <label>Select Conductor</label>
-        <select id="condSelector">
-          ${CONDUCTORS.map((c, i) => `<option value="${i}" ${c.codeWord === "Drake" ? "selected" : ""}>${c.codeWord} (${c.type} ${c.kcmil} kcmil)</option>`).join('')}
-        </select>
+        <label>Search by Codeword, Type, or kcmil</label>
+        <input type="text" id="condSearchInput" class="search-input" placeholder="e.g., Drake, Cardinal, ACSS, TW, 1272, OPGW..." style="margin-bottom: 10px;">
+      </div>
+      <div class="form-group">
+        <label id="condSelectLabel">Select Conductor (${CONDUCTORS.length} matches)</label>
+        <select id="condSelector"></select>
       </div>
     </div>
     <div id="conductorDetailCard"></div>
   `;
 
   const select = document.getElementById("condSelector");
+  const searchInput = document.getElementById("condSearchInput");
+  const labelEl = document.getElementById("condSelectLabel");
+
   const renderDetail = () => {
-    const c = CONDUCTORS[parseInt(select.value)];
+    const idx = parseInt(select.value);
+    const c = CONDUCTORS[idx];
+    if (!c) {
+      document.getElementById("conductorDetailCard").innerHTML = `<div class="panel"><p>No matching conductors.</p></div>`;
+      return;
+    }
     document.getElementById("conductorDetailCard").innerHTML = `
       <div class="panel">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px;">
           <div>
-            <h2 style="color: var(--primary-amber); font-size: 1.5rem;">${c.codeWord} (${c.type})</h2>
-            <p style="color: var(--text-muted); font-size: 0.9rem;">${c.kcmil} kcmil • Stranding ${c.stranding}</p>
+            <h2 style="color: var(--epri-amber); font-size: 1.45rem;">${c.codeWord} (${c.type})</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">${c.kcmil > 0 ? `${c.kcmil} kcmil • ` : ""}Stranding ${c.stranding} • Max Op Temp ${c.maxTempC || 75}°C</p>
           </div>
-          <div class="status-badge pass" style="font-size: 1rem;">${c.amp} Amperes</div>
+          <div class="status-badge pass" style="font-size: 0.95rem; margin-top: 0;">${c.amp} A @ ${c.maxTempC || 75}°C</div>
         </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
           <div class="metric-box">
             <div class="metric-header"><span>Overall Diameter</span></div>
             <div class="metric-value-row">
@@ -2455,21 +3175,21 @@ function renderConductorDbTool(container) {
             <div class="metric-header"><span>Linear Weight</span></div>
             <div class="metric-value-row">
               <span class="metric-value" style="font-size: 1.3rem;">${c.wtLbFt}</span>
-              <span class="metric-unit">lb/ft (${(c.wtLbFt * 1.488).toFixed(2)} kg/m)</span>
+              <span class="metric-unit">lb/ft (${(c.wtLbFt * 1.48816).toFixed(2)} kg/m)</span>
             </div>
           </div>
           <div class="metric-box">
             <div class="metric-header"><span>Rated Breaking Strength</span></div>
             <div class="metric-value-row">
-              <span class="metric-value" style="font-size: 1.3rem;">${c.rbsLbf}</span>
-              <span class="metric-unit">lbf (${(c.rbsLbf * 0.004448).toFixed(1)} kN)</span>
+              <span class="metric-value" style="font-size: 1.3rem;">${c.rbsLbf.toLocaleString()}</span>
+              <span class="metric-unit">lbf (${(c.rbsLbf * 0.00444822).toFixed(1)} kN)</span>
             </div>
           </div>
           <div class="metric-box">
             <div class="metric-header"><span>AC Resistance @ 75°C</span></div>
             <div class="metric-value-row">
               <span class="metric-value" style="font-size: 1.3rem;">${c.r75}</span>
-              <span class="metric-unit">Ω / mile</span>
+              <span class="metric-unit">Ω/mi (${(c.r75 / 1.60934).toFixed(3)} Ω/km)</span>
             </div>
           </div>
         </div>
@@ -2477,8 +3197,36 @@ function renderConductorDbTool(container) {
     `;
   };
 
+  const refreshOptions = (preserveCodeWord = "Drake") => {
+    const q = searchText.trim().toLowerCase();
+    const matches = CONDUCTORS.map((c, idx) => ({ c, idx })).filter(({ c }) => {
+      const typeOk = activeType === "All" || c.type === activeType;
+      const queryOk = !q || c.codeWord.toLowerCase().includes(q) || c.type.toLowerCase().includes(q) || String(c.kcmil).includes(q) || c.stranding.toLowerCase().includes(q);
+      return typeOk && queryOk;
+    });
+    labelEl.textContent = `Select Conductor (${matches.length} of ${CONDUCTORS.length} shown)`;
+    select.innerHTML = matches.map(({ c, idx }) => {
+      const sel = c.codeWord === preserveCodeWord ? "selected" : "";
+      return `<option value="${idx}" ${sel}>${c.codeWord} — ${c.type} (${c.kcmil > 0 ? `${c.kcmil} kcmil, ` : ""}${c.stranding})</option>`;
+    }).join("");
+    renderDetail();
+  };
+
+  document.querySelectorAll("#condTypeChips .filter-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#condTypeChips .filter-chip").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeType = btn.dataset.type;
+      refreshOptions("");
+    });
+  });
+
+  searchInput.addEventListener("input", () => {
+    searchText = searchInput.value;
+    refreshOptions("");
+  });
   select.addEventListener("change", renderDetail);
-  renderDetail();
+  refreshOptions("Drake");
 }
 
 // 17. Aeolian Vibration Tool
@@ -2489,10 +3237,21 @@ function renderAeolianTool(container) {
         <h3>Aeolian Vibration Damper Positioning</h3>
         <p class="panel-desc">Stockbridge damper distance x = 0.8·(λ/2) from suspension clamp</p>
         <div class="form-group">
+          <label>Quick-Load Conductor Preset</label>
+          <select id="aeoCondPreset">${conductorSelectOptionsHtml("Drake", false)}</select>
+        </div>
+        <div class="form-group">
           <label>Conductor Diameter</label>
           <div class="input-with-unit">
             <input type="number" id="aeoDiam" value="28.14" step="0.1">
             <span class="input-unit">mm</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Conductor Unit Mass</label>
+          <div class="input-with-unit">
+            <input type="number" id="aeoMass" value="1.628" step="0.01">
+            <span class="input-unit">kg/m</span>
           </div>
         </div>
         <div class="form-group">
@@ -2522,20 +3281,30 @@ function renderAeolianTool(container) {
 
   const calc = () => {
     const dMm = parseFloat(document.getElementById("aeoDiam").value) || 28.14;
+    const mass = parseFloat(document.getElementById("aeoMass").value) || 1.628;
     const tKn = parseFloat(document.getElementById("aeoTension").value) || 28.0;
 
     const dM = dMm / 1000.0;
     const freq = (0.185 * 3.5) / dM;
-    const waveVel = Math.sqrt((tKn * 1000) / 1.628);
+    const waveVel = Math.sqrt((tKn * 1000) / Math.max(0.1, mass));
     const halfLoop = (waveVel / freq) / 2.0;
     const damperM = 0.8 * halfLoop;
-    const damperIn = damperM * 39.37;
+    const damperIn = damperM * 39.3701;
 
     document.getElementById("aeoResDist").textContent = damperIn.toFixed(1);
     document.getElementById("aeoResFreq").textContent = `Strouhal Frequency: ${freq.toFixed(1)} Hz (${damperM.toFixed(2)} m)`;
   };
 
-  ["aeoDiam", "aeoTension"].forEach(id => {
+  document.getElementById("aeoCondPreset").addEventListener("change", (e) => {
+    const c = CONDUCTORS[parseInt(e.target.value)];
+    if (c) {
+      document.getElementById("aeoDiam").value = (c.diamIn * 25.4).toFixed(2);
+      document.getElementById("aeoMass").value = (c.wtLbFt * 1.48816).toFixed(3);
+      document.getElementById("aeoTension").value = (c.rbsLbf * 0.00444822 * 0.20).toFixed(1);
+      calc();
+    }
+  });
+  ["aeoDiam", "aeoMass", "aeoTension"].forEach(id => {
     document.getElementById(id).addEventListener("input", calc);
   });
   calc();
@@ -2665,15 +3434,29 @@ function renderEmfTool(container) {
   calc();
 }
 
-// 20. ROW Width Tool
+// 20. ROW Width Tool (Cleaned Up — Dynamic Wind Pressure + Breakdown Card)
 function renderRowWidthTool(container) {
+  const isSI = unitSystem === "SI";
   container.innerHTML = `
     <div class="tool-workspace">
       <div class="panel">
         <h3>Right-of-Way Minimum Width</h3>
-        <p class="panel-desc">NESC Rule 234 Table 234-1 corridor sizing with conductor blowout</p>
+        <p class="panel-desc">NESC Rule 234 Table 234-1 corridor sizing with dynamic wind blowout & danger tree buffer</p>
         <div class="form-group">
-          <label>Structure Footprint Width</label>
+          <label>Line Operating Voltage</label>
+          <div class="input-with-unit">
+            <input type="number" id="rowVolt" value="230">
+            <span class="input-unit">kV</span>
+          </div>
+          <div class="presets">
+            <span class="preset-chip" onclick="setVal('rowVolt', 115)">115 kV</span>
+            <span class="preset-chip" onclick="setVal('rowVolt', 230)">230 kV</span>
+            <span class="preset-chip" onclick="setVal('rowVolt', 345)">345 kV</span>
+            <span class="preset-chip" onclick="setVal('rowVolt', 500)">500 kV</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Outer Phase Crossarm Width</label>
           <div class="input-with-unit">
             <input type="number" id="rowBase" value="25">
             <span class="input-unit">ft</span>
@@ -2686,6 +3469,18 @@ function renderRowWidthTool(container) {
             <span class="input-unit">ft</span>
           </div>
         </div>
+        <div class="form-group">
+          <label>Design Wind Pressure</label>
+          <div class="input-with-unit">
+            <input type="number" id="rowWind" value="6.0" step="0.5">
+            <span class="input-unit">psf</span>
+          </div>
+          <div class="presets">
+            <span class="preset-chip" onclick="setVal('rowWind', 4)">4 psf</span>
+            <span class="preset-chip" onclick="setVal('rowWind', 6)">6 psf (NESC)</span>
+            <span class="preset-chip" onclick="setVal('rowWind', 9)">9 psf</span>
+          </div>
+        </div>
       </div>
       <div class="panel">
         <h3>Required ROW Corridor</h3>
@@ -2696,29 +3491,53 @@ function renderRowWidthTool(container) {
           </div>
           <div class="metric-value-row">
             <span class="metric-value" id="rowResTotal">--</span>
-            <span class="metric-unit">ft</span>
+            <span class="metric-unit">${isSI ? "m" : "ft"}</span>
           </div>
-          <div class="status-badge pass" id="rowResBreakdown">--</div>
+          <div class="status-badge pass" id="rowResHalf">--</div>
+        </div>
+        <div class="breakdown-card">
+          <div class="breakdown-title">Corridor Width Component Breakdown</div>
+          <div class="breakdown-row"><span>Structure Crossarm Base</span><strong id="rowBkBase">--</strong></div>
+          <div class="breakdown-row"><span>Conductor Wind Blowout (Both Sides)</span><strong id="rowBkBlow">--</strong></div>
+          <div class="breakdown-row"><span>NESC 234 Electrical Clearance (Both Sides)</span><strong id="rowBkElec">--</strong></div>
+          <div class="breakdown-row"><span>Danger Tree & Maintenance Buffer (Both Sides)</span><strong id="rowBkTree">--</strong></div>
+        </div>
+        <div class="field-report-bar">
+          <button class="field-report-btn" id="rowCopyBtn">📋 Copy Field Summary</button>
         </div>
       </div>
     </div>
   `;
 
+  let lastSummary = "";
   const calc = () => {
+    const kv = parseFloat(document.getElementById("rowVolt").value) || 230;
     const base = parseFloat(document.getElementById("rowBase").value) || 25;
     const sag = parseFloat(document.getElementById("rowSag").value) || 22;
-    const blowout = sag * Math.sin(25 * (Math.PI / 180));
-    const elecClearance = 7.5 + ((230 - 22) * 0.4 / 12.0);
-    const dangerTree = 10.0;
-    const total = base + 2 * (blowout + elecClearance + dangerTree);
+    const windPsf = Math.max(0.5, parseFloat(document.getElementById("rowWind").value) || 6.0);
 
-    document.getElementById("rowResTotal").textContent = Math.ceil(total);
-    document.getElementById("rowResBreakdown").textContent = `Base ${base}ft + 2×(Blowout ${blowout.toFixed(1)}ft + Clear ${elecClearance.toFixed(1)}ft + Buffer 10ft)`;
+    const blowAngleRad = Math.atan((windPsf * (1.108 / 12.0)) / 1.094);
+    const blowoutOneSide = sag * Math.sin(blowAngleRad);
+    const elecOneSide = 7.5 + (Math.max(0, kv - 22.0) * 0.4 / 12.0);
+    const treeOneSide = 10.0;
+    const totalFt = base + 2.0 * (blowoutOneSide + elecOneSide + treeOneSide);
+
+    const mult = isSI ? 0.3048 : 1.0;
+    const u = isSI ? "m" : "ft";
+    document.getElementById("rowResTotal").textContent = (totalFt * mult).toFixed(1);
+    document.getElementById("rowResHalf").textContent = `Half-Width from Centerline: ${(totalFt * 0.5 * mult).toFixed(1)} ${u} • Blowout Angle: ${(blowAngleRad * 180 / Math.PI).toFixed(1)}°`;
+    document.getElementById("rowBkBase").textContent = `${(base * mult).toFixed(1)} ${u}`;
+    document.getElementById("rowBkBlow").textContent = `2 × ${(blowoutOneSide * mult).toFixed(1)} ${u} = ${(2 * blowoutOneSide * mult).toFixed(1)} ${u}`;
+    document.getElementById("rowBkElec").textContent = `2 × ${(elecOneSide * mult).toFixed(1)} ${u} = ${(2 * elecOneSide * mult).toFixed(1)} ${u}`;
+    document.getElementById("rowBkTree").textContent = `2 × ${(treeOneSide * mult).toFixed(1)} ${u} = ${(2 * treeOneSide * mult).toFixed(1)} ${u}`;
+
+    lastSummary = `Voltage: ${kv} kV | Crossarm: ${base} ft | Sag: ${sag} ft | Wind: ${windPsf} psf\nTotal ROW Width: ${(totalFt * mult).toFixed(1)} ${u} (Half-Width: ${(totalFt * 0.5 * mult).toFixed(1)} ${u})\nBlowout: ${(blowoutOneSide * mult).toFixed(1)} ${u}/side | NESC Clearance: ${(elecOneSide * mult).toFixed(1)} ${u}/side | Buffer: ${(treeOneSide * mult).toFixed(1)} ${u}/side`;
   };
 
-  ["rowBase", "rowSag"].forEach(id => {
+  ["rowVolt", "rowBase", "rowSag", "rowWind"].forEach(id => {
     document.getElementById(id).addEventListener("input", calc);
   });
+  document.getElementById("rowCopyBtn").addEventListener("click", (e) => copyFieldReport("ROW Corridor Width (NESC 234)", lastSummary, e.target));
   calc();
 }
 
@@ -2775,56 +3594,142 @@ function renderCoronaTool(container) {
 
 // ======================== GLOSSARY & SEARCH ========================
 
+let glossarySelectedCategory = "All";
+
+function normalizeCatName(cat) {
+  return (cat || "").toLowerCase().replace(/&/g, "and").replace(/\s+/g, " ").trim();
+}
+
 function renderGlossaryView(container) {
+  const glossaryCategories = [
+    "All",
+    "Line Design",
+    "Corrosion",
+    "Inspection and Assessment",
+    "Lightning and Grounding",
+    "Conductor and Hardware",
+    "Right-of-Way and Environment",
+    "Construction and Stringing"
+  ];
+  const filtered = glossarySelectedCategory === "All"
+    ? GLOSSARY_TERMS
+    : GLOSSARY_TERMS.filter(t => normalizeCatName(t.cat) === normalizeCatName(glossarySelectedCategory));
+
   container.innerHTML = `
     <div class="category-hero">
       <div class="hero-info">
-        <h2>Transmission Engineering Glossary</h2>
-        <p>Key terms, mathematical formulas, and standards references (IEEE, NESC, ASCE, CIGRE, ISO)</p>
+        <h2>Transmission Engineering Glossary (${filtered.length} Terms)</h2>
+        <p>Key terms, mathematical formulas, and standards references (IEEE, NESC, ASCE, CIGRE, NERC, FERC, OSHA, FAA, ISO)</p>
       </div>
     </div>
+    <div class="filter-chip-row">
+      ${glossaryCategories.map(cat => `
+        <button class="filter-chip ${glossarySelectedCategory === cat ? "active" : ""}" onclick="setGlossaryCategory('${cat.replace(/'/g, "\\'")}')">${cat}</button>
+      `).join("")}
+    </div>
     <div class="glossary-grid">
-      ${GLOSSARY_TERMS.map(t => `
+      ${filtered.map(t => `
         <div class="glossary-card">
           <div class="glossary-header">
             <span class="glossary-title">${t.term}</span>
             <span class="glossary-std">${t.std}</span>
           </div>
           <p class="glossary-def">${t.def}</p>
-          <p class="glossary-context"><strong>Engineering Context:</strong> ${t.ctx}</p>
+          <p class="glossary-context"><strong>Category:</strong> ${t.cat} | <strong>Engineering Context:</strong> ${t.ctx}</p>
         </div>
       `).join('')}
     </div>
   `;
 }
 
+window.setGlossaryCategory = function(cat) {
+  glossarySelectedCategory = cat;
+  const container = document.getElementById("contentArea");
+  if (container) renderGlossaryView(container);
+};
+
+window.openToolFromSearch = function(cat, toolId) {
+  const searchInput = document.getElementById("globalSearch");
+  if (searchInput) searchInput.value = "";
+  currentCategory = cat;
+  currentTool = toolId;
+  document.querySelectorAll(".category-nav .nav-tab").forEach(tab => {
+    tab.classList.toggle("active", tab.dataset.category === cat);
+  });
+  renderCurrentView();
+};
+
 function renderSearchResults(query) {
   const container = document.getElementById("contentArea");
-  const filteredTerms = GLOSSARY_TERMS.filter(t => 
-    t.term.toLowerCase().includes(query) ||
-    t.def.toLowerCase().includes(query) ||
-    t.std.toLowerCase().includes(query)
+  const q = query.trim().toLowerCase();
+  const matchedTools = ALL_WEB_TOOLS.filter(t =>
+    t.label.toLowerCase().includes(q) || t.kw.toLowerCase().includes(q) || t.id.toLowerCase().includes(q)
   );
+  const matchedConductors = CONDUCTORS.filter(c =>
+    c.name.toLowerCase().includes(q) ||
+    c.type.toLowerCase().includes(q) ||
+    (c.stranding && c.stranding.toLowerCase().includes(q)) ||
+    String(c.kcmil).includes(q)
+  ).slice(0, 12);
+  const filteredTerms = GLOSSARY_TERMS.filter(t =>
+    t.term.toLowerCase().includes(q) ||
+    t.def.toLowerCase().includes(q) ||
+    t.std.toLowerCase().includes(q) ||
+    t.cat.toLowerCase().includes(q)
+  );
+
+  const totalMatches = matchedTools.length + matchedConductors.length + filteredTerms.length;
 
   container.innerHTML = `
     <div class="category-hero">
       <div class="hero-info">
         <h2>Search Results for "${query}"</h2>
-        <p>Found ${filteredTerms.length} matching terms and tools</p>
+        <p>Found ${totalMatches} matches (${matchedTools.length} calculators, ${matchedConductors.length} conductors, ${filteredTerms.length} glossary terms)</p>
       </div>
     </div>
-    <div class="glossary-grid">
-      ${filteredTerms.map(t => `
-        <div class="glossary-card">
-          <div class="glossary-header">
-            <span class="glossary-title">${t.term}</span>
-            <span class="glossary-std">${t.std}</span>
+
+    ${matchedTools.length > 0 ? `
+      <h3 style="margin: 16px 0 10px; color: var(--accent-blue);">🧮 Matching Calculators (${matchedTools.length})</h3>
+      <div class="filter-chip-row" style="margin-bottom: 16px;">
+        ${matchedTools.map(t => `
+          <button class="filter-chip active" onclick="openToolFromSearch('${t.cat}', '${t.id}')">${t.label} →</button>
+        `).join("")}
+      </div>
+    ` : ""}
+
+    ${matchedConductors.length > 0 ? `
+      <h3 style="margin: 16px 0 10px; color: var(--accent-teal);">🔌 Matching Conductors (${matchedConductors.length})</h3>
+      <div class="glossary-grid" style="margin-bottom: 18px;">
+        ${matchedConductors.map(c => `
+          <div class="glossary-card" style="cursor:pointer;" onclick="openToolFromSearch('conductor', 'conductor_db')">
+            <div class="glossary-header">
+              <span class="glossary-title">${c.name}</span>
+              <span class="glossary-std">${c.type}</span>
+            </div>
+            <p class="glossary-def">${c.kcmil > 0 ? c.kcmil + ' kcmil' : 'Shield / Fiber'} • ${c.stranding} • Ø ${c.dia.toFixed(3)} in • ${c.wt.toFixed(3)} lb/ft</p>
+            <p class="glossary-context"><strong>RBS:</strong> ${c.rbs.toLocaleString()} lb | <strong>Max Temp:</strong> ${c.maxTempC || 100}°C | <strong>R75:</strong> ${c.r75} Ω/mi</p>
           </div>
-          <p class="glossary-def">${t.def}</p>
-          <p class="glossary-context"><strong>Category:</strong> ${t.cat} | <strong>Context:</strong> ${t.ctx}</p>
-        </div>
-      `).join('')}
-    </div>
+        `).join("")}
+      </div>
+    ` : ""}
+
+    ${filteredTerms.length > 0 ? `
+      <h3 style="margin: 16px 0 10px; color: var(--accent-amber);">📖 Matching Glossary Terms (${filteredTerms.length})</h3>
+      <div class="glossary-grid">
+        ${filteredTerms.map(t => `
+          <div class="glossary-card">
+            <div class="glossary-header">
+              <span class="glossary-title">${t.term}</span>
+              <span class="glossary-std">${t.std}</span>
+            </div>
+            <p class="glossary-def">${t.def}</p>
+            <p class="glossary-context"><strong>Category:</strong> ${t.cat} | <strong>Context:</strong> ${t.ctx}</p>
+          </div>
+        `).join('')}
+      </div>
+    ` : ""}
+
+    ${totalMatches === 0 ? `<div class="empty-state">No calculators, conductors, or glossary terms matched "${query}".</div>` : ""}
   `;
 }
 
@@ -2847,15 +3752,60 @@ let quizCurrentIndex = 0;
 let quizScore = 0;
 let quizSelectedOption = null;
 let quizAnswerSubmitted = false;
+let quizFullBankMode = false;
+let quizSessionQuestions = [];
+
+function shuffleArrayCopy(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = tmp;
+  }
+  return copy;
+}
+
+function buildRandomizedWebQuiz(pool, fullBank) {
+  const shuffledPool = shuffleArrayCopy(pool);
+  const selected = fullBank ? shuffledPool : shuffledPool.slice(0, Math.min(10, shuffledPool.length));
+  return selected.map(q => {
+    const indexed = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correctIndex }));
+    const shuffledOpts = shuffleArrayCopy(indexed);
+    return {
+      ...q,
+      options: shuffledOpts.map(o => o.text),
+      correctIndex: shuffledOpts.findIndex(o => o.isCorrect)
+    };
+  });
+}
+
+function startFreshQuizSession() {
+  const pool = getFilteredQuizzes();
+  quizSessionQuestions = buildRandomizedWebQuiz(pool, quizFullBankMode);
+  quizCurrentIndex = 0;
+  quizScore = 0;
+  quizSelectedOption = null;
+  quizAnswerSubmitted = false;
+}
 
 function renderStudyView(container) {
-  const categories = ["All", "Line Design", "Corrosion", "Inspection and Assessment", "Lightning and Grounding", "Conductor and Hardware", "Right-of-Way and Environment"];
+  const categories = [
+    "All",
+    "Line Design",
+    "Corrosion",
+    "Inspection and Assessment",
+    "Lightning and Grounding",
+    "Conductor and Hardware",
+    "Right-of-Way and Environment",
+    "Construction and Stringing"
+  ];
   
   container.innerHTML = `
     <div class="category-hero">
       <div class="hero-info">
         <h2>Transmission Engineering Study Suite</h2>
-        <p>Interactive flashcards, standard review sheets, and knowledge quizzes across 80+ transmission standards</p>
+        <p>Interactive flashcards, concise study sheets, and randomized exam assessments (${QUIZ_QUESTIONS.length}-question bank)</p>
       </div>
     </div>
     
@@ -2864,7 +3814,7 @@ function renderStudyView(container) {
         ⚡ Flashcards (${FLASHCARDS.length})
       </button>
       <button class="study-tab-btn ${studyActiveTab === "quiz" ? "active" : ""}" onclick="switchStudyTab('quiz')">
-        📝 Quiz Assessment (${QUIZ_QUESTIONS.length})
+        📝 Exam Quiz (${QUIZ_QUESTIONS.length}-Q Bank)
       </button>
       <button class="study-tab-btn ${studyActiveTab === "sheet" ? "active" : ""}" onclick="switchStudyTab('sheet')">
         📖 Study Sheet (${FLASHCARDS.length})
@@ -2881,6 +3831,9 @@ function renderStudyView(container) {
     <div id="studyContentArea"></div>
   `;
 
+  if (studyActiveTab === "quiz" && quizSessionQuestions.length === 0) {
+    startFreshQuizSession();
+  }
   renderCurrentStudyTab();
 }
 
@@ -2888,10 +3841,9 @@ window.switchStudyTab = function(tab) {
   studyActiveTab = tab;
   currentCardIndex = 0;
   cardFlipped = false;
-  quizCurrentIndex = 0;
-  quizScore = 0;
-  quizSelectedOption = null;
-  quizAnswerSubmitted = false;
+  if (tab === "quiz") {
+    startFreshQuizSession();
+  }
   const container = document.getElementById("contentArea");
   if (container) renderStudyView(container);
 };
@@ -2900,20 +3852,18 @@ window.onStudyCategoryChange = function(cat) {
   studySelectedCategory = cat;
   currentCardIndex = 0;
   cardFlipped = false;
-  quizCurrentIndex = 0;
-  quizSelectedOption = null;
-  quizAnswerSubmitted = false;
+  startFreshQuizSession();
   renderCurrentStudyTab();
 };
 
 function getFilteredCards() {
   if (studySelectedCategory === "All") return FLASHCARDS;
-  return FLASHCARDS.filter(c => c.cat.toLowerCase() === studySelectedCategory.toLowerCase());
+  return FLASHCARDS.filter(c => normalizeCatName(c.cat) === normalizeCatName(studySelectedCategory));
 }
 
 function getFilteredQuizzes() {
   if (studySelectedCategory === "All") return QUIZ_QUESTIONS;
-  return QUIZ_QUESTIONS.filter(q => q.cat.toLowerCase() === studySelectedCategory.toLowerCase());
+  return QUIZ_QUESTIONS.filter(q => normalizeCatName(q.cat) === normalizeCatName(studySelectedCategory));
 }
 
 function renderCurrentStudyTab() {
@@ -3017,25 +3967,49 @@ window.nextCard = function() {
   }
 };
 
+window.setQuizMode = function(fullBank) {
+  quizFullBankMode = !!fullBank;
+  startFreshQuizSession();
+  renderCurrentStudyTab();
+};
+
 function renderQuizTab(container) {
-  const quizzes = getFilteredQuizzes();
-  if (quizzes.length === 0) {
+  const pool = getFilteredQuizzes();
+  if (pool.length === 0) {
     container.innerHTML = `<div class="empty-state">No quiz questions available for category "${studySelectedCategory}".</div>`;
     return;
   }
+
+  if (quizSessionQuestions.length === 0) {
+    startFreshQuizSession();
+  }
+  const quizzes = quizSessionQuestions;
+
+  const modeBarHtml = `
+    <div class="quiz-mode-bar">
+      <div class="filter-chip-row" style="margin:0;">
+        <button class="filter-chip ${!quizFullBankMode ? "active" : ""}" onclick="setQuizMode(false)">10-Q Random Draw</button>
+        <button class="filter-chip ${quizFullBankMode ? "active" : ""}" onclick="setQuizMode(true)">Full Bank (${pool.length})</button>
+      </div>
+      <button class="study-ctrl-btn" onclick="resetQuiz()">🔀 Reshuffle Questions &amp; Answers</button>
+    </div>
+  `;
 
   if (quizCurrentIndex >= quizzes.length) {
     // Quiz Completed Screen
     const pct = Math.round((quizScore / quizzes.length) * 100);
     container.innerHTML = `
-      <div class="quiz-results-card">
-        <h3>🎉 Assessment Completed!</h3>
-        <div class="score-circle">
-          <span class="score-number">${quizScore}/${quizzes.length}</span>
-          <span class="score-pct">${pct}% Correct</span>
+      <div class="quiz-workspace">
+        ${modeBarHtml}
+        <div class="quiz-results-card">
+          <h3>🎉 Assessment Completed!</h3>
+          <div class="score-circle">
+            <span class="score-number">${quizScore}/${quizzes.length}</span>
+            <span class="score-pct">${pct}% Correct</span>
+          </div>
+          <p class="score-msg">${pct >= 80 ? "Excellent mastery of high-voltage transmission standards!" : "Good practice! Review the Study Sheet to solidify tricky formulas and clearance rules."}</p>
+          <button class="study-ctrl-btn primary" onclick="resetQuiz()">🔀 New Randomized Exam</button>
         </div>
-        <p class="score-msg">${pct >= 80 ? "Excellent mastery of high-voltage transmission standards!" : "Good practice! Review the Study Sheet to solidify tricky formulas and clearance rules."}</p>
-        <button class="study-ctrl-btn primary" onclick="resetQuiz()">🔁 Retake Quiz</button>
       </div>
     `;
     return;
@@ -3045,8 +4019,9 @@ function renderQuizTab(container) {
 
   container.innerHTML = `
     <div class="quiz-workspace">
+      ${modeBarHtml}
       <div class="quiz-header-bar">
-        <span>Question ${quizCurrentIndex + 1} of ${quizzes.length}</span>
+        <span>Question ${quizCurrentIndex + 1} of ${quizzes.length} (Randomized)</span>
         <span class="quiz-score-badge">Score: ${quizScore}</span>
       </div>
       <div class="quiz-card">
@@ -3104,8 +4079,8 @@ window.selectQuizOption = function(idx) {
 
 window.submitQuizAnswer = function() {
   if (quizSelectedOption === null || quizAnswerSubmitted) return;
-  const quizzes = getFilteredQuizzes();
-  const q = quizzes[quizCurrentIndex];
+  const q = quizSessionQuestions[quizCurrentIndex];
+  if (!q) return;
   quizAnswerSubmitted = true;
   if (quizSelectedOption === q.correctIndex) {
     quizScore++;
@@ -3121,10 +4096,7 @@ window.nextQuizQuestion = function() {
 };
 
 window.resetQuiz = function() {
-  quizCurrentIndex = 0;
-  quizScore = 0;
-  quizSelectedOption = null;
-  quizAnswerSubmitted = false;
+  startFreshQuizSession();
   renderCurrentStudyTab();
 };
 
@@ -3265,13 +4237,73 @@ window.sendChatMessage = function() {
 function computeChatbotResponse(query) {
   const q = query.toLowerCase();
 
+  if (q.includes("stringing") || q.includes("sheave") || q.includes("traveler") || q.includes("524") || q.includes("birdcag")) {
+    return {
+      answer: "**Pulling & Stringing Block Loads (IEEE Std 524-2016)**\n\n• **Min Sheave Root Diameter:** `≥ 20 × d` for angle, pulling, and HTLS (ACSS/ACCC) blocks; `≥ 14 × d` for minor tangent travelers.\n• **Horizontal Angle Load:** `H_angle = 2 · T · sin(θ / 2)`\n• **Dynamic Impact Factor:** Multiply resultant vector block load by **1.5×** when verifying traveler SWL.",
+      nav: {
+        toolCategory: "construction",
+        toolId: "stringing_block",
+        toolTitle: "Stringing Block Load (IEEE 524)",
+        glossaryTerm: "Stringing Block Sheave-to-Conductor Diameter Ratio"
+      }
+    };
+  }
+
+  if (q.includes("guy") || q.includes("anchor") || q.includes("lead-to-height") || q.includes("down-thrust")) {
+    return {
+      answer: "**Guy Wire Tension & Anchor Sizing (NESC Grade B / RUS 1724E-200)**\n\n• **Guy Tension:** `T_guy = (H / N) / cos(θ)`\n• **Factored Grade B Tension:** Multiply by **1.65×** transverse tension overload factor and check against **0.90 × RBS** EHS strand capacity.\n• **Lead-to-Height Ratio:** Keep ≥ 1.0 (θ ≤ 45°) where feasible; angles > 60° create severe axial pole buckling compression (`H · tan(θ)`).",
+      nav: {
+        toolCategory: "construction",
+        toolId: "guy_anchor",
+        toolTitle: "Guy Wire & Anchor Sizing",
+        glossaryTerm: "Guy Wire Lead-to-Height Ratio"
+      }
+    };
+  }
+
+  if (q.includes("pier") || q.includes("caisson") || q.includes("broms") || q.includes("foundation")) {
+    return {
+      answer: "**Drilled Pier / Caisson Lateral Capacity (Broms Method — IEEE Std 691)**\n\n• **Cohesive Clay:** Neglects top `1.5 · B` soil crust and evaluates ultimate lateral resistance from undrained shear strength `s_u`.\n• **Granular Sand:** Scales with passive earth pressure `K_p = tan²(45° + φ/2)` and embedment `L³`.\n• **Design Target:** Maintain overturning Safety Factor **≥ 2.0** (DCR ≤ 0.50).",
+      nav: {
+        toolCategory: "construction",
+        toolId: "drilled_pier",
+        toolTitle: "Drilled Pier / Caisson (Broms)",
+        glossaryTerm: "Broms Drilled Pier Lateral Capacity Method"
+      }
+    };
+  }
+
+  if (q.includes("mvcd") || q.includes("fac-003") || q.includes("fac 003") || q.includes("vegetation")) {
+    return {
+      answer: "**NERC FAC-003-4 Minimum Vegetation Clearance Distance (MVCD)**\n\n• Based on the **Gallet switching-surge air gap equation** with IEEE 516 altitude air-density factor `A`.\n• Add a conductor wind-sway & tree-growth buffer to ensure zero R1/R2 vegetation encroachments.",
+      nav: {
+        toolCategory: "row_env",
+        toolId: "nerc_mvcd",
+        toolTitle: "NERC FAC-003-4 MVCD",
+        glossaryTerm: "Minimum Vegetation Clearance Distance (MVCD)"
+      }
+    };
+  }
+
+  if (q.includes("faa") || q.includes("part 77") || q.includes("marker ball") || q.includes("marking") || q.includes("obstruction")) {
+    return {
+      answer: "**FAA 14 CFR Part 77 & AC 70/7460-1M Obstruction Marking**\n\n• Structures **≥ 200 ft AGL** or penetrating airport **100:1 / 50:1** imaginary surfaces require FAA Form 7460-1 notice.\n• Mandates **7 alternating aviation orange/white paint bands**, L-864/L-865 beacons, and **36\" aerial marker spheres** spaced ≤ 200 ft on long river/canyon crossings.",
+      nav: {
+        toolCategory: "row_env",
+        toolId: "faa_obstruction",
+        toolTitle: "FAA Part 77 Tower Marking",
+        glossaryTerm: "Catenary Aerial Marker Spheres (Warning Balls)"
+      }
+    };
+  }
+
   if (q.includes("emissiv") || q.includes("absorptiv") || (q.includes("emissivity") && q.includes("ampacity"))) {
     return {
       answer: "**Conductor Emissivity (ε) & Solar Absorptivity (α)**\n\nPer **IEEE Std 738 Clause 6**:\n• **New Bright Conductor:** Emissivity ε ≈ 0.23 to 0.30, Absorptivity α ≈ 0.23 to 0.30\n• **Aged Weathered Conductor:** Emissivity ε ≈ 0.70 to 0.90, Absorptivity α ≈ 0.80 to 0.90\n\n**Key Engineering Impact:**\nWeathered conductors radiate heat up to **3× more efficiently**, which can safely increase steady-state current carrying ampacity by **12% to 20%** compared to shiny new aluminum cables!",
       nav: {
         toolCategory: "line_design",
-        toolId: "ampacity",
-        toolTitle: "IEEE 738 Ampacity Calculator",
+        toolId: "emissivity",
+        toolTitle: "Emissivity & Solar Absorptivity",
         glossaryTerm: "Conductor Emissivity"
       }
     };
@@ -3284,7 +4316,7 @@ function computeChatbotResponse(query) {
         toolCategory: "line_design",
         toolId: "nesc_loading",
         toolTitle: "NESC 250 Ice/Wind & Angle Calculator",
-        glossaryTerm: "NESC Loading Districts (Rule 250B)"
+        glossaryTerm: "NESC Loading Districts (Heavy, Medium, Light)"
       }
     };
   }
@@ -3296,7 +4328,7 @@ function computeChatbotResponse(query) {
         toolCategory: "conductor",
         toolId: "line_impedance",
         toolTitle: "3-Phase Line Impedance & SIL",
-        glossaryTerm: "ACSR (Aluminum Conductor Steel Reinforced)"
+        glossaryTerm: "Surge Impedance Loading (SIL)"
       }
     };
   }
@@ -3318,8 +4350,8 @@ function computeChatbotResponse(query) {
       answer: "**NESC Rule 232: Vertical Ground Clearances**\n\nPer **NESC C2-2023 Table 232-1**:\n• **Public Roads & Highways:** Base clearance is **18.5 ft** for voltages up to 22 kV.\n• **Voltage Adder:** Add **0.4 in (0.033 ft) per kV** exceeding 22 kV.\n• **For 138 kV Ph-Ph Line:**\n  Adder = (138 - 22) × 0.4 in = 46.4 in = **3.87 ft**\n  Minimum Ground Clearance = 18.5 ft + 3.87 ft = **22.37 ft (6.82 m)**\n• **Altitude Adder:** 3% per 1,000 ft elevation exceeding 3,300 ft.",
       nav: {
         toolCategory: "line_design",
-        toolId: "catenary",
-        toolTitle: "Catenary & Clearance Calculator",
+        toolId: "nesc_clearance",
+        toolTitle: "NESC Rule 232 Ground Clearance",
         glossaryTerm: "NESC Rule 232 (Vertical Ground Clearances)"
       }
     };
@@ -3330,8 +4362,8 @@ function computeChatbotResponse(query) {
       answer: "**OSHA Minimum Approach Distance (Live-Line Working)**\n\nPer **OSHA 29 CFR 1910.269 Table R-6 / IEEE Std 516**:\nMAD = D_electrical + D_ergonomic (where D_ergonomic = 2.0 ft / 0.61 m inadvertent worker movement allowance):\n• **69 kV:** Ph-to-Ground MAD = **3.0 ft (0.95 m)**\n• **138 kV:** Ph-to-Ground MAD = **3.6 ft (1.09 m)**\n• **230 kV:** Ph-to-Ground MAD = **5.3 ft (1.60 m)**\n• **500 kV:** Ph-to-Ground MAD = **11.3 ft (3.44 m)**\n\n*Note:* Above 3,000 ft elevation, apply air density altitude derating factor A.",
       nav: {
         toolCategory: "inspection",
-        toolId: "defect_matrix",
-        toolTitle: "Defect Priority Matrix",
+        toolId: "osha_mad",
+        toolTitle: "OSHA 1910.269 Live-Line MAD",
         glossaryTerm: "Minimum Approach Distance (MAD)"
       }
     };
@@ -3366,16 +4398,16 @@ function computeChatbotResponse(query) {
       answer: "**FERC Order 881 (Ambient-Adjusted Ratings)**\n\nMandates transmission operators to calculate hourly ratings reflecting forecast temperatures:\n• Unlocks **15% to 35% additional transfer capacity** during cooler periods compared to static seasonal ratings.\n• Requires temperature intervals of ≤ 5°F (≤ 2.8°C) for at least 10 days ahead.\n• Accounts for solar heating during day vs nocturnal cooling.",
       nav: {
         toolCategory: "line_design",
-        toolId: "ampacity",
-        toolTitle: "IEEE 738 Ampacity",
+        toolId: "ferc_aar",
+        toolTitle: "FERC Order 881 AAR",
         glossaryTerm: "Ambient-Adjusted Ratings (FERC 881)"
       }
     };
   }
 
   // Check matching glossary term
-  const match = GLOSSARY_TERMS.find(t => 
-    q.includes(t.term.toLowerCase()) || 
+  const match = GLOSSARY_TERMS.find(t =>
+    q.includes(t.term.toLowerCase()) ||
     t.term.toLowerCase().includes(q)
   );
 
@@ -3392,7 +4424,7 @@ function computeChatbotResponse(query) {
   }
 
   return {
-    answer: "I am your **Transmission Engineering Assistant**.\n\nI can provide direct answers and jump links for:\n1. **Line Design:** Catenary sag, ruling span, blowout sway, IEEE 738 ampacity, NESC 232 clearances.\n2. **Corrosion:** Zinc life (ISO 9223), soil anchor pitting, AC interference, and cathodic protection.\n3. **Inspection:** Defect Priority Matrix (DSI), ASCE 10 buckling, wood pole shell, and OSHA MAD.\n4. **Lightning & Grounding:** Footing resistance, Wenner 4-point method, and shielding angles.\n5. **Hardware & ROW:** Conductor databases, Aeolian dampers, EMF profiles, and corona noise.\n\n*Try asking a question or click one of the quick question chips above!*",
+    answer: "I am your **Transmission Engineering Assistant**.\n\nI can provide direct answers and jump links for:\n1. **Line Design:** Catenary sag, NESC 250/232, FERC Order 881 AAR, emissivity, blowout, and IEEE 738 ampacity.\n2. **Corrosion:** Zinc life (ISO 9223), soil anchor pitting, AC interference, and cathodic protection.\n3. **Inspection:** Defect Priority Matrix (DSI), ASCE 10 buckling, wood pole shell, galloping, and OSHA MAD.\n4. **Lightning & Grounding:** Footing resistance, Wenner 4-point method, and shielding angles.\n5. **Hardware & ROW:** 67-conductor database, SIL impedance, Aeolian dampers, ROW width, NERC FAC-003 MVCD, and FAA Part 77.\n6. **Construction & Stringing:** IEEE 524 stringing blocks, guy/anchor sizing, and Broms drilled piers.\n\n*Try asking a question or click one of the quick question chips above!*",
     nav: null
   };
 }
@@ -3447,6 +4479,10 @@ function renderNescLoadingTool(container) {
             <option value="light">Light (0.00" ice, 9 psf wind, K=0.05)</option>
             <option value="extreme">Extreme Wind 250C (0" ice, 25 psf, K=0)</option>
           </select>
+        </div>
+        <div class="form-group">
+          <label>Quick-Load Conductor Preset (${CONDUCTORS.length} types)</label>
+          <select id="nescCondPreset">${conductorSelectOptionsHtml("Drake", false)}</select>
         </div>
         <div class="form-group">
           <label>Conductor Diameter</label>
@@ -3560,6 +4596,14 @@ function renderNescLoadingTool(container) {
     lastSummary = `District: ${dCfg.label}\nResultant Unit Load: ${(resUnit * uMult).toFixed(2)} ${isSI ? "N/m" : "lb/ft"}\nFactored Vertical (Grade B): ${isSI ? (factV * fMult).toFixed(2) + " kN" : Math.round(factV) + " lbf"}\nFactored Transverse (Grade B): ${isSI ? (factT * fMult).toFixed(2) + " kN" : Math.round(factT) + " lbf"}\nInsulator Swing Angle: ${swing.toFixed(1)} deg`;
   };
 
+  document.getElementById("nescCondPreset").addEventListener("change", (e) => {
+    const c = CONDUCTORS[parseInt(e.target.value)];
+    if (c) {
+      document.getElementById("nescDiam").value = c.diamIn;
+      document.getElementById("nescWt").value = c.wtLbFt;
+      calc();
+    }
+  });
   ["nescDist", "nescDiam", "nescWt", "nescWindSpan", "nescWtSpan", "nescAngle", "nescTens"].forEach(id => {
     document.getElementById(id).addEventListener("input", calc);
     document.getElementById(id).addEventListener("change", calc);
@@ -3819,5 +4863,915 @@ function renderGallopingEllipseTool(container) {
     document.getElementById(id).addEventListener("change", calc);
   });
   document.getElementById("galCopyBtn").addEventListener("click", (e) => copyFieldReport("Galloping Ellipse Clearance Check", lastSummary, e.target));
+  calc();
+}
+
+// ======================== FERC 881, REGULATORY & CONSTRUCTION CALCULATORS ========================
+
+// FERC Order 881 Ambient-Adjusted Rating (AAR) Calculator
+function renderFercAarTool(container) {
+  container.innerHTML = `
+    <div class="tool-workspace">
+      <div class="panel">
+        <h3>FERC Order 881 Ambient-Adjusted Rating (AAR)</h3>
+        <p class="panel-desc">Hourly IEEE Std 738 thermal rating vs. conservative 40°C daytime static design basis (18 CFR § 35.28)</p>
+        <div class="form-group">
+          <label>Conductor Selection (${CONDUCTORS.length} database presets)</label>
+          <select id="fercCond">${conductorSelectOptionsHtml("Drake", true)}</select>
+        </div>
+        <div class="form-group">
+          <label>Forecast Ambient Air Temperature</label>
+          <div class="input-with-unit">
+            <input type="number" id="fercAmb" value="20" step="1">
+            <span class="input-unit">°C</span>
+          </div>
+          <div class="presets">
+            <span class="preset-chip" onclick="setVal('fercAmb', 0)">0°C (Winter)</span>
+            <span class="preset-chip" onclick="setVal('fercAmb', 15)">15°C (Cool)</span>
+            <span class="preset-chip" onclick="setVal('fercAmb', 25)">25°C (Mild)</span>
+            <span class="preset-chip" onclick="setVal('fercAmb', 45)">45°C (Heatwave)</span>
+          </div>
+        </div>
+        <div class="switch-card">
+          <div class="switch-card-text">
+            <strong>Daytime Solar Heating</strong>
+            <span id="fercDayDesc">Daytime (1,000 W/m² full solar irradiance)</span>
+          </div>
+          <input type="checkbox" id="fercDaytime" checked>
+        </div>
+        <div class="form-group">
+          <label>Max Conductor Operating Temperature</label>
+          <div class="input-with-unit">
+            <input type="number" id="fercMaxT" value="75" step="5">
+            <span class="input-unit">°C</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>System Operating Voltage</label>
+          <div class="input-with-unit">
+            <input type="number" id="fercVolt" value="230">
+            <span class="input-unit">kV</span>
+          </div>
+          <div class="presets">
+            <span class="preset-chip" onclick="setVal('fercVolt', 115)">115 kV</span>
+            <span class="preset-chip" onclick="setVal('fercVolt', 230)">230 kV</span>
+            <span class="preset-chip" onclick="setVal('fercVolt', 345)">345 kV</span>
+            <span class="preset-chip" onclick="setVal('fercVolt', 500)">500 kV</span>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>AAR Capacity Comparison</h3>
+        <div class="metric-box">
+          <div class="metric-header">
+            <span>Hourly AAR Rating</span>
+            <span class="metric-standard">FERC Order 881</span>
+          </div>
+          <div class="metric-value-row">
+            <span class="metric-value" id="fercResAar">--</span>
+            <span class="metric-unit">Amperes</span>
+          </div>
+          <div class="status-badge pass" id="fercResBadge">--</div>
+        </div>
+        <div class="breakdown-card">
+          <div class="breakdown-title">Static vs. Ambient-Adjusted Breakdown</div>
+          <div class="breakdown-row"><span>Static Design Basis (40°C Day)</span><strong id="fercBkStatic">--</strong></div>
+          <div class="breakdown-row"><span>Hourly AAR Rating</span><strong id="fercBkAar">--</strong></div>
+          <div class="breakdown-row"><span>Capacity Delta (%)</span><strong id="fercBkPct">--</strong></div>
+          <div class="breakdown-row"><span>3-Phase Transfer Delta</span><strong id="fercBkMva">--</strong></div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-header"><span>Engineering Assessment</span><span class="metric-standard">18 CFR § 35.28</span></div>
+          <p id="fercResNote" style="font-size: 0.85rem; color: var(--text-main); line-height: 1.45;"></p>
+        </div>
+        <div class="field-report-bar">
+          <button class="field-report-btn" id="fercCopyBtn">📋 Copy Field Summary</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  let lastSummary = "";
+  const calc = () => {
+    const c = CONDUCTORS[parseInt(document.getElementById("fercCond").value)] || CONDUCTORS[1];
+    const amb = parseFloat(document.getElementById("fercAmb").value);
+    const ambC = Number.isFinite(amb) ? amb : 20;
+    const isDay = document.getElementById("fercDaytime").checked;
+    const maxT = parseFloat(document.getElementById("fercMaxT").value) || 75;
+    const kv = parseFloat(document.getElementById("fercVolt").value) || 230;
+
+    document.getElementById("fercDayDesc").textContent = isDay
+      ? "Daytime (1,000 W/m² full solar irradiance)"
+      : "Nighttime (0 W/m² solar heat gain — nocturnal cooling)";
+
+    const dM = (c.diamIn * 25.4) / 1000.0;
+    const rPerM = (c.r75 / 1.60934) / 1000.0;
+    const sigma = 5.670374e-8;
+    const wind = 0.61;
+
+    const computeAmp = (tAmb, solarW) => {
+      const dt = Math.max(1.0, maxT - tAmb);
+      const rhoAir = 1.293 - 0.00152 * ((maxT + tAmb) / 2.0);
+      const re = (dM * wind * rhoAir) / 1.81e-5;
+      const qc = (1.01 + 0.371 * Math.pow(re, 0.52)) * 0.0242 * dt;
+      const qr = Math.PI * dM * 0.8 * sigma * (Math.pow(maxT + 273.15, 4) - Math.pow(tAmb + 273.15, 4));
+      const qs = 0.8 * solarW * dM;
+      return Math.sqrt(Math.max(10.0, qc + qr - qs) / Math.max(1e-6, rPerM));
+    };
+
+    const staticAmp = computeAmp(40.0, 1000.0);
+    const aarAmp = computeAmp(ambC, isDay ? 1000.0 : 0.0);
+    const gainPct = ((aarAmp - staticAmp) / staticAmp) * 100.0;
+    const gainMva = (Math.sqrt(3) * kv * (aarAmp - staticAmp)) / 1000.0;
+
+    document.getElementById("fercResAar").textContent = Math.round(aarAmp).toLocaleString();
+    const badge = document.getElementById("fercResBadge");
+    badge.className = `status-badge ${gainPct >= 5 ? "pass" : (gainPct < -5 ? "alert" : "warn")}`;
+    badge.textContent = `${gainPct >= 0 ? "+" : ""}${gainPct.toFixed(1)}% vs Static (${gainMva >= 0 ? "+" : ""}${gainMva.toFixed(1)} MVA @ ${kv} kV)`;
+
+    document.getElementById("fercBkStatic").textContent = `${Math.round(staticAmp)} A`;
+    document.getElementById("fercBkAar").textContent = `${Math.round(aarAmp)} A`;
+    document.getElementById("fercBkPct").textContent = `${gainPct >= 0 ? "+" : ""}${gainPct.toFixed(1)}%`;
+    document.getElementById("fercBkMva").textContent = `${gainMva >= 0 ? "+" : ""}${gainMva.toFixed(1)} MVA`;
+
+    let note = "";
+    if (gainPct >= 20) note = `MAJOR CAPACITY UNLOCKED (+${gainPct.toFixed(1)}%): Cool temperatures / reduced solar heating unlock +${gainMva.toFixed(1)} MVA of transmission headroom.`;
+    else if (gainPct >= 5) note = `MODERATE CAPACITY GAIN (+${gainPct.toFixed(1)}%): Favorable ambient conditions yield +${gainMva.toFixed(1)} MVA per FERC 881 hourly lookup.`;
+    else if (gainPct >= -5) note = `NOMINAL RATING: Real-time ambient conditions are close to the 40°C static planning basis.`;
+    else note = `MANDATORY DERATING (${gainPct.toFixed(1)}%): High ambient heat exceeds 40°C static basis; FERC 881 mandates derating to protect sag clearances.`;
+    document.getElementById("fercResNote").textContent = note;
+
+    lastSummary = `Conductor: ${c.codeWord} (${c.type}) | Max Temp: ${maxT}°C | Voltage: ${kv} kV\nAmbient: ${ambC}°C (${isDay ? "Daytime" : "Nighttime"})\nStatic (40°C Day): ${Math.round(staticAmp)} A | Hourly AAR: ${Math.round(aarAmp)} A\nCapacity Gain: ${gainPct >= 0 ? "+" : ""}${gainPct.toFixed(1)}% (${gainMva >= 0 ? "+" : ""}${gainMva.toFixed(1)} MVA)`;
+  };
+
+  document.getElementById("fercCond").addEventListener("change", (e) => {
+    const c = CONDUCTORS[parseInt(e.target.value)];
+    if (c && c.maxTempC) document.getElementById("fercMaxT").value = c.maxTempC;
+    calc();
+  });
+  ["fercAmb", "fercMaxT", "fercVolt"].forEach(id => document.getElementById(id).addEventListener("input", calc));
+  document.getElementById("fercDaytime").addEventListener("change", calc);
+  document.getElementById("fercCopyBtn").addEventListener("click", (e) => copyFieldReport("FERC Order 881 AAR", lastSummary, e.target));
+  calc();
+}
+
+// Conductor Emissivity & Solar Absorptivity Tool
+function renderEmissivityTool(container) {
+  const presets = [
+    { key: "new", label: "New / Bright Unweathered Aluminum", eps: 0.23, alpha: 0.23, years: "0–1 yrs" },
+    { key: "mild", label: "Slightly Weathered (Rural / Inland)", eps: 0.50, alpha: 0.50, years: "1–5 yrs" },
+    { key: "aged", label: "Aged Weathered (IEEE 738 Default)", eps: 0.80, alpha: 0.80, years: "5–20 yrs" },
+    { key: "ind", label: "Heavily Oxidized / Industrial Soot", eps: 0.90, alpha: 0.90, years: "15+ yrs" },
+    { key: "coat", label: "High-Emissivity Spectrally Selective Coating", eps: 0.92, alpha: 0.35, years: "Factory Coated" }
+  ];
+
+  container.innerHTML = `
+    <div class="tool-workspace">
+      <div class="panel">
+        <h3>Conductor Emissivity & Solar Absorptivity</h3>
+        <p class="panel-desc">IEEE Std 738 radiative cooling vs. solar heat gain impact on steady-state ampacity</p>
+        <div class="form-group">
+          <label>Surface Condition Preset</label>
+          <select id="emPreset">
+            ${presets.map(p => `<option value="${p.key}" ${p.key === "aged" ? "selected" : ""}>${p.label} (ε=${p.eps}, α=${p.alpha})</option>`).join("")}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Conductor Operating Temp (T_c)</label>
+          <div class="input-with-unit"><input type="number" id="emTc" value="75"><span class="input-unit">°C</span></div>
+        </div>
+        <div class="form-group">
+          <label>Ambient Air Temp (T_a)</label>
+          <div class="input-with-unit"><input type="number" id="emTa" value="35"><span class="input-unit">°C</span></div>
+        </div>
+        <div class="form-group">
+          <label>Solar Irradiance</label>
+          <div class="input-with-unit"><input type="number" id="emSolar" value="1000" step="50"><span class="input-unit">W/m²</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Radiative Impact Results</h3>
+        <div class="metric-box">
+          <div class="metric-header"><span>Ampacity Impact vs. Standard (ε=0.5/α=0.5)</span><span class="metric-standard">IEEE Std 738 Clause 6</span></div>
+          <div class="metric-value-row"><span class="metric-value" id="emResVar">--</span><span class="metric-unit">%</span></div>
+          <div class="status-badge pass" id="emResBadge">--</div>
+        </div>
+        <div class="breakdown-card">
+          <div class="breakdown-title">Surface Optical Properties & Heat Flux</div>
+          <div class="breakdown-row"><span>Thermal Emissivity (ε)</span><strong id="emBkEps">--</strong></div>
+          <div class="breakdown-row"><span>Solar Absorptivity (α)</span><strong id="emBkAlpha">--</strong></div>
+          <div class="breakdown-row"><span>Radiative Heat Loss (q_r)</span><strong id="emBkQr">--</strong></div>
+          <div class="breakdown-row"><span>Solar Heat Gain (q_s)</span><strong id="emBkQs">--</strong></div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const calc = () => {
+    const p = presets.find(x => x.key === document.getElementById("emPreset").value) || presets[2];
+    const tc = parseFloat(document.getElementById("emTc").value) || 75;
+    const ta = parseFloat(document.getElementById("emTa").value) || 35;
+    const solar = parseFloat(document.getElementById("emSolar").value) || 1000;
+    const dM = 0.02814;
+    const sigma = 5.670374e-8;
+    const qc = 24.5 * Math.max(1, tc - ta) / 40.0;
+
+    const qrBase = Math.PI * dM * 0.5 * sigma * (Math.pow(tc + 273.15, 4) - Math.pow(ta + 273.15, 4));
+    const qsBase = 0.5 * solar * dM;
+    const netBase = Math.max(1, qc + qrBase - qsBase);
+
+    const qr = Math.PI * dM * p.eps * sigma * (Math.pow(tc + 273.15, 4) - Math.pow(ta + 273.15, 4));
+    const qs = p.alpha * solar * dM;
+    const net = Math.max(1, qc + qr - qs);
+    const variancePct = (Math.sqrt(net / netBase) - 1.0) * 100.0;
+
+    document.getElementById("emResVar").textContent = `${variancePct >= 0 ? "+" : ""}${variancePct.toFixed(1)}`;
+    const badge = document.getElementById("emResBadge");
+    badge.className = `status-badge ${variancePct >= 0 ? "pass" : "warn"}`;
+    badge.textContent = `${p.label} (${p.years})`;
+    document.getElementById("emBkEps").textContent = p.eps.toFixed(2);
+    document.getElementById("emBkAlpha").textContent = p.alpha.toFixed(2);
+    document.getElementById("emBkQr").textContent = `${qr.toFixed(2)} W/m`;
+    document.getElementById("emBkQs").textContent = `${qs.toFixed(2)} W/m`;
+  };
+
+  ["emPreset", "emTc", "emTa", "emSolar"].forEach(id => {
+    document.getElementById(id).addEventListener("input", calc);
+    document.getElementById(id).addEventListener("change", calc);
+  });
+  calc();
+}
+
+// NESC Rule 232 Ground Clearance Calculator
+function renderNescClearanceTool(container) {
+  const isSI = unitSystem === "SI";
+  container.innerHTML = `
+    <div class="tool-workspace">
+      <div class="panel">
+        <h3>NESC Rule 232 Ground Clearance</h3>
+        <p class="panel-desc">NESC C2-2023 Table 232-1 base clearance + 0.4 in/kV over 22 kV + altitude adder above 3,300 ft</p>
+        <div class="form-group">
+          <label>Terrain / Crossing Category</label>
+          <select id="n232Terrain">
+            <option value="18.5" selected>Roads, Streets & Highways (18.5 ft base)</option>
+            <option value="26.5">Railroad Tracks (26.5 ft base)</option>
+            <option value="18.5">Driveways, Parking & Cultivated Fields (18.5 ft base)</option>
+            <option value="14.5">Pedestrian-Only Spaces (14.5 ft base)</option>
+            <option value="29.5">Waterways / Sailboat Lakes 20–200 acres (29.5 ft base)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Phase-to-Phase Line Voltage</label>
+          <div class="input-with-unit"><input type="number" id="n232Volt" value="230"><span class="input-unit">kV</span></div>
+        </div>
+        <div class="form-group">
+          <label>Site Elevation (Altitude)</label>
+          <div class="input-with-unit"><input type="number" id="n232Alt" value="1000"><span class="input-unit">ft</span></div>
+        </div>
+        <div class="form-group">
+          <label>Actual / Design Mid-Span Clearance</label>
+          <div class="input-with-unit"><input type="number" id="n232Actual" value="30"><span class="input-unit">ft</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Compliance Verification</h3>
+        <div class="metric-box">
+          <div class="metric-header"><span>Total Required Minimum Clearance</span><span class="metric-standard">NESC Table 232-1</span></div>
+          <div class="metric-value-row"><span class="metric-value" id="n232Req">--</span><span class="metric-unit">${isSI ? "m" : "ft"}</span></div>
+          <div class="status-badge pass" id="n232Badge">--</div>
+        </div>
+        <div class="breakdown-card">
+          <div class="breakdown-title">Clearance Adder Breakdown</div>
+          <div class="breakdown-row"><span>Base Clearance (≤ 22 kV)</span><strong id="n232BkBase">--</strong></div>
+          <div class="breakdown-row"><span>Voltage Adder (0.4 in/kV > 22 kV)</span><strong id="n232BkVolt">--</strong></div>
+          <div class="breakdown-row"><span>Altitude Adder (3%/1000 ft > 3300 ft)</span><strong id="n232BkAlt">--</strong></div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const calc = () => {
+    const baseFt = parseFloat(document.getElementById("n232Terrain").value) || 18.5;
+    const kv = parseFloat(document.getElementById("n232Volt").value) || 230;
+    const altFt = parseFloat(document.getElementById("n232Alt").value) || 1000;
+    const actualFt = parseFloat(document.getElementById("n232Actual").value) || 30;
+
+    const vAdderFt = (Math.max(0, kv - 22.0) * 0.4) / 12.0;
+    const subFt = baseFt + vAdderFt;
+    const altAdderFt = subFt * (Math.max(0, altFt - 3300.0) / 1000.0) * 0.03;
+    const reqFt = subFt + altAdderFt;
+    const marginFt = actualFt - reqFt;
+
+    const mult = isSI ? 0.3048 : 1.0;
+    const u = isSI ? "m" : "ft";
+    document.getElementById("n232Req").textContent = (reqFt * mult).toFixed(2);
+    const badge = document.getElementById("n232Badge");
+    badge.className = `status-badge ${marginFt >= 0 ? "pass" : "alert"}`;
+    badge.textContent = marginFt >= 0
+      ? `COMPLIANT — Margin: +${(marginFt * mult).toFixed(2)} ${u}`
+      : `CLEARANCE VIOLATION — Deficit: ${(marginFt * mult).toFixed(2)} ${u}`;
+    document.getElementById("n232BkBase").textContent = `${(baseFt * mult).toFixed(2)} ${u}`;
+    document.getElementById("n232BkVolt").textContent = `+${(vAdderFt * mult).toFixed(2)} ${u}`;
+    document.getElementById("n232BkAlt").textContent = `+${(altAdderFt * mult).toFixed(2)} ${u}`;
+  };
+
+  ["n232Terrain", "n232Volt", "n232Alt", "n232Actual"].forEach(id => {
+    document.getElementById(id).addEventListener("input", calc);
+    document.getElementById(id).addEventListener("change", calc);
+  });
+  calc();
+}
+
+// OSHA 1910.269 Live-Line Minimum Approach Distance (MAD) Calculator
+function renderOshaMadTool(container) {
+  const isSI = unitSystem === "SI";
+  container.innerHTML = `
+    <div class="tool-workspace">
+      <div class="panel">
+        <h3>OSHA 1910.269 Live-Line MAD</h3>
+        <p class="panel-desc">IEEE Std 516 / OSHA 29 CFR 1910.269(l)(3) Phase-to-Ground & Phase-to-Phase Minimum Approach Distance</p>
+        <div class="form-group">
+          <label>Line-to-Line Voltage</label>
+          <div class="input-with-unit"><input type="number" id="madVolt" value="230"><span class="input-unit">kV</span></div>
+          <div class="presets">
+            <span class="preset-chip" onclick="setVal('madVolt', 69)">69 kV</span>
+            <span class="preset-chip" onclick="setVal('madVolt', 138)">138 kV</span>
+            <span class="preset-chip" onclick="setVal('madVolt', 230)">230 kV</span>
+            <span class="preset-chip" onclick="setVal('madVolt', 500)">500 kV</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Work Site Elevation</label>
+          <div class="input-with-unit"><input type="number" id="madAlt" value="1000"><span class="input-unit">ft</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Required Live-Line MAD</h3>
+        <div class="metric-box">
+          <div class="metric-header"><span>Phase-to-Ground MAD</span><span class="metric-standard">OSHA 1910.269</span></div>
+          <div class="metric-value-row"><span class="metric-value" id="madPhG">--</span><span class="metric-unit">${isSI ? "m" : "ft"}</span></div>
+          <div class="status-badge pass" id="madDetail">--</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-header"><span>Phase-to-Phase MAD</span><span class="metric-standard">IEEE Std 516</span></div>
+          <div class="metric-value-row"><span class="metric-value" id="madPhPh">--</span><span class="metric-unit">${isSI ? "m" : "ft"}</span></div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const calc = () => {
+    const kv = parseFloat(document.getElementById("madVolt").value) || 230;
+    const alt = parseFloat(document.getElementById("madAlt").value) || 1000;
+    const t = kv <= 242 ? 3.0 : kv <= 362 ? 2.4 : kv <= 550 ? 2.0 : 1.8;
+    const a = alt <= 2950 ? 1.00 : alt <= 3940 ? 1.04 : alt <= 4920 ? 1.07 : alt <= 5900 ? 1.11 : alt <= 6890 ? 1.15 : alt <= 7870 ? 1.19 : alt <= 9840 ? 1.28 : 1.35;
+
+    const vPeakG = (kv * Math.SQRT2 / Math.sqrt(3)) * t;
+    const vPeakP = (kv * Math.SQRT2) * t;
+    const deG = Math.pow(vPeakG / 520.0, 1.35) * a * 0.45;
+    const deP = Math.pow(vPeakP / 520.0, 1.35) * a * 0.45;
+    const madGM = Math.max(0.9, deG + 0.61);
+    const madPM = Math.max(1.2, deP * 1.35 + 0.61);
+
+    const mult = isSI ? 1.0 : 3.28084;
+    document.getElementById("madPhG").textContent = (madGM * mult).toFixed(2);
+    document.getElementById("madPhPh").textContent = (madPM * mult).toFixed(2);
+    document.getElementById("madDetail").textContent = `Transient Factor T = ${t.toFixed(1)} p.u. • Altitude Factor A = ${a.toFixed(2)} • Ergonomic D_M = 2.0 ft (0.61 m)`;
+  };
+
+  ["madVolt", "madAlt"].forEach(id => document.getElementById(id).addEventListener("input", calc));
+  calc();
+}
+
+// NERC FAC-003-4 Minimum Vegetation Clearance Distance (MVCD) Calculator
+function renderNercMvcdTool(container) {
+  const isSI = unitSystem === "SI";
+  container.innerHTML = `
+    <div class="tool-workspace">
+      <div class="panel">
+        <h3>NERC FAC-003-4 Vegetation MVCD</h3>
+        <p class="panel-desc">Gallet switching-surge air gap flashover clearance with altitude & wind sway buffer</p>
+        <div class="form-group">
+          <label>Line Operating Voltage</label>
+          <div class="input-with-unit"><input type="number" id="mvcdVolt" value="230"><span class="input-unit">kV</span></div>
+          <div class="presets">
+            <span class="preset-chip" onclick="setVal('mvcdVolt', 115)">115 kV</span>
+            <span class="preset-chip" onclick="setVal('mvcdVolt', 230)">230 kV</span>
+            <span class="preset-chip" onclick="setVal('mvcdVolt', 345)">345 kV</span>
+            <span class="preset-chip" onclick="setVal('mvcdVolt', 500)">500 kV</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Switching Surge Factor (T)</label>
+          <div class="input-with-unit"><input type="number" id="mvcdT" value="2.4" step="0.1"><span class="input-unit">p.u.</span></div>
+        </div>
+        <div class="form-group">
+          <label>Site Elevation (Altitude)</label>
+          <div class="input-with-unit"><input type="number" id="mvcdAlt" value="1500"><span class="input-unit">ft</span></div>
+        </div>
+        <div class="form-group">
+          <label>Observed Tree-to-Conductor Distance</label>
+          <div class="input-with-unit"><input type="number" id="mvcdObs" value="12.0" step="0.5"><span class="input-unit">ft</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>FAC-003-4 Compliance Results</h3>
+        <div class="metric-box">
+          <div class="metric-header"><span>Total Required MVCD (incl. 3 ft Wind Buffer)</span><span class="metric-standard">NERC FAC-003-4</span></div>
+          <div class="metric-value-row"><span class="metric-value" id="mvcdReq">--</span><span class="metric-unit">${isSI ? "m" : "ft"}</span></div>
+          <div class="status-badge pass" id="mvcdBadge">--</div>
+        </div>
+        <div class="breakdown-card">
+          <div class="breakdown-title">Gallet Air Gap & Compliance Breakdown</div>
+          <div class="breakdown-row"><span>Electrical MVCD Air Gap</span><strong id="mvcdBkElec">--</strong></div>
+          <div class="breakdown-row"><span>Wind Sway & Growth Buffer</span><strong id="mvcdBkWind">--</strong></div>
+          <div class="breakdown-row"><span>Altitude Correction Factor (A)</span><strong id="mvcdBkAlt">--</strong></div>
+          <div class="breakdown-row"><span>Observed Vegetation Margin</span><strong id="mvcdBkMargin">--</strong></div>
+        </div>
+        <div class="field-report-bar">
+          <button class="field-report-btn" id="mvcdCopyBtn">📋 Copy Field Summary</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  let lastSummary = "";
+  const calc = () => {
+    const kv = parseFloat(document.getElementById("mvcdVolt").value) || 230;
+    const t = parseFloat(document.getElementById("mvcdT").value) || 2.4;
+    const alt = parseFloat(document.getElementById("mvcdAlt").value) || 1500;
+    const obsFt = parseFloat(document.getElementById("mvcdObs").value) || 12.0;
+
+    const a = alt <= 1000 ? 1.00 : alt <= 3000 ? 1.04 : alt <= 5000 ? 1.09 : alt <= 7000 ? 1.15 : alt <= 9000 ? 1.22 : 1.30;
+    const vPeak = (kv * Math.SQRT2 / Math.sqrt(3)) * t;
+    const ratio = (3400.0 * a) / Math.max(10.0, vPeak);
+    const dM = ratio > 1.05 ? 8.0 / (ratio - 1.0) : 5.0;
+    const elecFt = Math.max(1.5, dM * 3.28084);
+    const windFt = 3.0;
+    const totalFt = elecFt + windFt;
+    const marginFt = obsFt - totalFt;
+
+    const mult = isSI ? 0.3048 : 1.0;
+    const u = isSI ? "m" : "ft";
+    document.getElementById("mvcdReq").textContent = (totalFt * mult).toFixed(2);
+    const badge = document.getElementById("mvcdBadge");
+    badge.className = `status-badge ${marginFt >= 0 ? "pass" : "alert"}`;
+    badge.textContent = marginFt >= 0
+      ? `COMPLIANT — Margin +${(marginFt * mult).toFixed(2)} ${u}`
+      : `FAC-003 VIOLATION ALERT — Immediate trim required (${(marginFt * mult).toFixed(2)} ${u})`;
+    document.getElementById("mvcdBkElec").textContent = `${(elecFt * mult).toFixed(2)} ${u}`;
+    document.getElementById("mvcdBkWind").textContent = `${(windFt * mult).toFixed(2)} ${u}`;
+    document.getElementById("mvcdBkAlt").textContent = `${a.toFixed(2)}×`;
+    document.getElementById("mvcdBkMargin").textContent = `${marginFt >= 0 ? "+" : ""}${(marginFt * mult).toFixed(2)} ${u}`;
+
+    lastSummary = `Line: ${kv} kV | T = ${t} p.u. | Elevation: ${alt} ft (A=${a.toFixed(2)})\nElectrical MVCD: ${(elecFt * mult).toFixed(2)} ${u} | Total MVCD (w/ wind buffer): ${(totalFt * mult).toFixed(2)} ${u}\nObserved Tree Distance: ${(obsFt * mult).toFixed(2)} ${u} => ${marginFt >= 0 ? "COMPLIANT" : "VIOLATION"}`;
+  };
+
+  ["mvcdVolt", "mvcdT", "mvcdAlt", "mvcdObs"].forEach(id => document.getElementById(id).addEventListener("input", calc));
+  document.getElementById("mvcdCopyBtn").addEventListener("click", (e) => copyFieldReport("NERC FAC-003-4 MVCD", lastSummary, e.target));
+  calc();
+}
+
+// FAA 14 CFR Part 77 Tower Marking & Lighting Calculator
+function renderFaaObstructionTool(container) {
+  container.innerHTML = `
+    <div class="tool-workspace">
+      <div class="panel">
+        <h3>FAA Part 77 Tower Marking & Lighting</h3>
+        <p class="panel-desc">14 CFR Part 77.9 & AC 70/7460-1M obstruction notice, aviation paint bands, beacons & marker spheres</p>
+        <div class="form-group">
+          <label>Structure Height Above Ground Level (AGL)</label>
+          <div class="input-with-unit"><input type="number" id="faaHt" value="160"><span class="input-unit">ft</span></div>
+          <div class="presets">
+            <span class="preset-chip" onclick="setVal('faaHt', 120)">120 ft</span>
+            <span class="preset-chip" onclick="setVal('faaHt', 180)">180 ft</span>
+            <span class="preset-chip" onclick="setVal('faaHt', 220)">220 ft</span>
+            <span class="preset-chip" onclick="setVal('faaHt', 350)">350 ft</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Distance to Nearest Runway</label>
+          <div class="input-with-unit"><input type="number" id="faaDist" value="15000"><span class="input-unit">ft</span></div>
+        </div>
+        <div class="form-group">
+          <label>Crossing Span Length</label>
+          <div class="input-with-unit"><input type="number" id="faaSpan" value="1200"><span class="input-unit">ft</span></div>
+        </div>
+        <div class="switch-card">
+          <div class="switch-card-text">
+            <strong>Major Runway (&gt;3,200 ft)</strong>
+            <span>Applies stricter 100:1 imaginary approach slope (vs. 50:1)</span>
+          </div>
+          <input type="checkbox" id="faaRunway" checked>
+        </div>
+        <div class="switch-card">
+          <div class="switch-card-text">
+            <strong>Waterway or Canyon Crossing</strong>
+            <span>Triggers mandatory 36" catenary aerial marker spheres</span>
+          </div>
+          <input type="checkbox" id="faaWater">
+        </div>
+      </div>
+      <div class="panel">
+        <h3>FAA Obstruction Assessment</h3>
+        <div class="metric-box">
+          <div class="metric-header"><span>FAA Form 7460-1 Notice Status</span><span class="metric-standard">14 CFR Part 77</span></div>
+          <div class="metric-value-row"><span class="metric-value" id="faaStatus">--</span></div>
+          <div class="status-badge pass" id="faaSlopeBadge">--</div>
+        </div>
+        <div class="breakdown-card">
+          <div class="breakdown-title">Marking, Spheres & Lighting Specification</div>
+          <div class="breakdown-row"><span>Tower Aviation Paint</span><strong id="faaBkPaint">--</strong></div>
+          <div class="breakdown-row"><span>Catenary Marker Balls</span><strong id="faaBkBalls">--</strong></div>
+          <div class="breakdown-row"><span>Runway Slope Ceiling</span><strong id="faaBkCeiling">--</strong></div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-header"><span>Obstruction Lighting Mandate</span><span class="metric-standard">AC 70/7460-1M</span></div>
+          <p id="faaLighting" style="font-size: 0.86rem; color: var(--text-main); line-height: 1.45;"></p>
+        </div>
+        <div class="field-report-bar">
+          <button class="field-report-btn" id="faaCopyBtn">📋 Copy Field Summary</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  let lastSummary = "";
+  const calc = () => {
+    const ht = parseFloat(document.getElementById("faaHt").value) || 160;
+    const dist = parseFloat(document.getElementById("faaDist").value) || 15000;
+    const span = parseFloat(document.getElementById("faaSpan").value) || 1200;
+    const isMajor = document.getElementById("faaRunway").checked;
+    const isWater = document.getElementById("faaWater").checked;
+
+    const slope = isMajor ? 100.0 : 50.0;
+    const ceiling = dist <= 20000 ? dist / slope : 200.0;
+    const exceedsSlope = ht > ceiling;
+    const isObs = exceedsSlope || ht >= 200.0;
+    const paint = ht >= 200.0 || (isObs && dist <= 10000.0);
+    const balls = isWater || (isObs && span >= 800.0);
+    const lighting = ht >= 500
+      ? "L-856 High-Intensity White Flashing Lights (Day & Night)"
+      : isObs
+        ? "L-864 Medium-Intensity Red Flashing Beacons (Night) + L-865 White Flashing (Day)"
+        : "No FAA lighting mandated (below 200 ft AGL and clear of runway slope)";
+
+    document.getElementById("faaStatus").textContent = isObs ? "NOTICE REQUIRED" : "CLEAR";
+    const badge = document.getElementById("faaSlopeBadge");
+    badge.className = `status-badge ${isObs ? "alert" : "pass"}`;
+    badge.textContent = isObs
+      ? `File FAA Form 7460-1 (${ht} ft AGL vs ${ceiling.toFixed(0)} ft ${slope}:1 ceiling)`
+      : `Clear of 200 ft AGL & ${slope}:1 runway surface (${ceiling.toFixed(0)} ft ceiling)`;
+
+    document.getElementById("faaBkPaint").textContent = paint ? `7 Bands (${(ht / 7).toFixed(1)} ft each)` : "Galvanized";
+    document.getElementById("faaBkBalls").textContent = balls ? `36" Spheres @ ≤200 ft` : "Not Required";
+    document.getElementById("faaBkCeiling").textContent = `${ceiling.toFixed(0)} ft (${slope}:1)`;
+    document.getElementById("faaLighting").textContent = lighting;
+
+    lastSummary = `Structure: ${ht} ft AGL | Runway Distance: ${dist} ft (${slope}:1 ceiling = ${ceiling.toFixed(0)} ft) | Span: ${span} ft\nFAA Notice: ${isObs ? "REQUIRED (Form 7460-1)" : "CLEAR"}\nPaint: ${paint ? "7 Aviation Orange/White Bands" : "Standard Galvanized"}\nMarker Spheres: ${balls ? "36 in @ <=200 ft" : "Not Required"}\nLighting: ${lighting}`;
+  };
+
+  ["faaHt", "faaDist", "faaSpan"].forEach(id => document.getElementById(id).addEventListener("input", calc));
+  ["faaRunway", "faaWater"].forEach(id => document.getElementById(id).addEventListener("change", calc));
+  document.getElementById("faaCopyBtn").addEventListener("click", (e) => copyFieldReport("FAA Part 77 Tower Marking", lastSummary, e.target));
+  calc();
+}
+
+// Construction & Stringing 1: Pulling & Stringing Block Load (IEEE Std 524-2016)
+function renderStringingBlockTool(container) {
+  const isSI = unitSystem === "SI";
+  container.innerHTML = `
+    <div class="tool-workspace">
+      <div class="panel">
+        <h3>Stringing Block & Sheave Load (IEEE 524)</h3>
+        <p class="panel-desc">Minimum traveler root sheave diameter (20d / 14d), vector resultant load, 1.5× impact factor & SWL verification</p>
+        <div class="form-group">
+          <label>Conductor Selection (${CONDUCTORS.length} database presets)</label>
+          <select id="sbCond">${conductorSelectOptionsHtml("Drake", false)}</select>
+        </div>
+        <div class="form-group">
+          <label>Stringing Tension (T)</label>
+          <div class="input-with-unit"><input type="number" id="sbTens" value="6000" step="250"><span class="input-unit">lbf</span></div>
+        </div>
+        <div class="form-group">
+          <label>Horizontal Line Deflection Angle (θ)</label>
+          <div class="input-with-unit"><input type="number" id="sbAngle" value="15"><span class="input-unit">deg</span></div>
+        </div>
+        <div class="form-group">
+          <label>Vertical Breakover Angle (negative = uplift)</label>
+          <div class="input-with-unit"><input type="number" id="sbVert" value="10"><span class="input-unit">deg</span></div>
+        </div>
+        <div class="form-group">
+          <label>Weight Span</label>
+          <div class="input-with-unit"><input type="number" id="sbSpan" value="800"><span class="input-unit">ft</span></div>
+        </div>
+        <div class="form-group">
+          <label>Stringing Block Safe Working Load (SWL)</label>
+          <div class="input-with-unit"><input type="number" id="sbSwl" value="15000" step="500"><span class="input-unit">lbf</span></div>
+        </div>
+        <div class="switch-card">
+          <div class="switch-card-text">
+            <strong>Angle / Pulling / HTLS Block (20×d Rule)</strong>
+            <span>Applies 20× conductor OD minimum root groove diameter</span>
+          </div>
+          <input type="checkbox" id="sbHeavy" checked>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Traveler Load & Sheave Spec</h3>
+        <div class="metric-box">
+          <div class="metric-header"><span>Factored Block Load (1.5× Dynamic Impact)</span><span class="metric-standard">IEEE Std 524</span></div>
+          <div class="metric-value-row"><span class="metric-value" id="sbResFact">--</span><span class="metric-unit">${isSI ? "kN" : "lbf"}</span></div>
+          <div class="status-badge pass" id="sbBadge">--</div>
+        </div>
+        <div class="breakdown-card">
+          <div class="breakdown-title">Vector Load & Sheave Breakdown</div>
+          <div class="breakdown-row"><span>Min Sheave Root Diameter</span><strong id="sbBkSheave">--</strong></div>
+          <div class="breakdown-row"><span>Horizontal Angle Load</span><strong id="sbBkHoriz">--</strong></div>
+          <div class="breakdown-row"><span>Vertical Load (Weight + Breakover)</span><strong id="sbBkVert">--</strong></div>
+          <div class="breakdown-row"><span>Unfactored Resultant Load</span><strong id="sbBkRes">--</strong></div>
+          <div class="breakdown-row"><span>Block SWL Safety Factor</span><strong id="sbBkSf">--</strong></div>
+        </div>
+        <div class="field-report-bar">
+          <button class="field-report-btn" id="sbCopyBtn">📋 Copy Field Summary</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  let lastSummary = "";
+  const calc = () => {
+    const c = CONDUCTORS[parseInt(document.getElementById("sbCond").value)] || CONDUCTORS[1];
+    const tens = parseFloat(document.getElementById("sbTens").value) || 6000;
+    const hAngle = parseFloat(document.getElementById("sbAngle").value) || 0;
+    const vAngle = parseFloat(document.getElementById("sbVert").value) || 0;
+    const wSpan = parseFloat(document.getElementById("sbSpan").value) || 800;
+    const swl = parseFloat(document.getElementById("sbSwl").value) || 15000;
+    const isHeavy = document.getElementById("sbHeavy").checked;
+
+    const minSheaveIn = (isHeavy || Math.abs(hAngle) > 10) ? 20.0 * c.diamIn : 14.0 * c.diamIn;
+    const horizLbf = 2.0 * tens * Math.sin((Math.abs(hAngle) * Math.PI) / 360.0);
+    const vertLbf = c.wtLbFt * wSpan + 2.0 * tens * Math.sin((vAngle * Math.PI) / 360.0);
+    const resultant = Math.sqrt(horizLbf * horizLbf + vertLbf * vertLbf);
+    const factored = resultant * 1.5;
+    const sf = resultant > 0 ? swl / resultant : 10.0;
+    const isUplift = vertLbf < 0;
+    const pass = !isUplift && swl >= factored;
+
+    const fMult = isSI ? 0.00444822 : 1.0;
+    const fUnit = isSI ? "kN" : "lbf";
+    document.getElementById("sbResFact").textContent = isSI ? (factored * fMult).toFixed(2) : Math.round(factored).toLocaleString();
+    const badge = document.getElementById("sbBadge");
+    badge.className = `status-badge ${pass ? "pass" : "alert"}`;
+    badge.textContent = isUplift
+      ? "UPLIFT HAZARD — Install hold-down rigging"
+      : swl < factored
+        ? `EXCEEDS BLOCK SWL — Upgrade traveler above ${Math.round(factored)} lbf`
+        : `PASS — SWL Adequate (SF = ${sf.toFixed(2)}:1)`;
+
+    document.getElementById("sbBkSheave").textContent = `${minSheaveIn.toFixed(1)}" (${(minSheaveIn * 25.4).toFixed(0)} mm)`;
+    document.getElementById("sbBkHoriz").textContent = isSI ? `${(horizLbf * fMult).toFixed(2)} kN` : `${Math.round(horizLbf).toLocaleString()} lbf`;
+    document.getElementById("sbBkVert").textContent = isSI ? `${(vertLbf * fMult).toFixed(2)} kN` : `${Math.round(vertLbf).toLocaleString()} lbf`;
+    document.getElementById("sbBkRes").textContent = isSI ? `${(resultant * fMult).toFixed(2)} kN` : `${Math.round(resultant).toLocaleString()} lbf`;
+    document.getElementById("sbBkSf").textContent = `${sf.toFixed(2)} : 1`;
+
+    lastSummary = `Conductor: ${c.codeWord} (${c.diamIn}") | Tension: ${tens} lbf | Angle: ${hAngle}° H / ${vAngle}° V\nMin Root Sheave: ${minSheaveIn.toFixed(1)}"\nResultant: ${Math.round(resultant)} lbf | Factored (1.5×): ${Math.round(factored)} lbf | SWL: ${swl} lbf (SF ${sf.toFixed(2)}:1)`;
+  };
+
+  ["sbCond", "sbTens", "sbAngle", "sbVert", "sbSpan", "sbSwl"].forEach(id => {
+    document.getElementById(id).addEventListener("input", calc);
+    document.getElementById(id).addEventListener("change", calc);
+  });
+  document.getElementById("sbHeavy").addEventListener("change", calc);
+  document.getElementById("sbCopyBtn").addEventListener("click", (e) => copyFieldReport("IEEE 524 Stringing Block Load", lastSummary, e.target));
+  calc();
+}
+
+// Construction & Stringing 2: Guy Wire Tension & Anchor Sizing (NESC Grade B)
+function renderGuyAnchorTool(container) {
+  const isSI = unitSystem === "SI";
+  container.innerHTML = `
+    <div class="tool-workspace">
+      <div class="panel">
+        <h3>Guy Wire Tension & Anchor Sizing</h3>
+        <p class="panel-desc">NESC Grade B Table 253-1 (1.65× overload, 0.90φ EHS strand strength) & pole axial buckling thrust</p>
+        <div class="form-group">
+          <label>Unfactored Horizontal Wire Pull</label>
+          <div class="input-with-unit"><input type="number" id="guyLoad" value="12000" step="500"><span class="input-unit">lbf</span></div>
+        </div>
+        <div class="form-group">
+          <label>Guy Attachment Height (H)</label>
+          <div class="input-with-unit"><input type="number" id="guyHt" value="55"><span class="input-unit">ft</span></div>
+        </div>
+        <div class="form-group">
+          <label>Horizontal Anchor Lead Distance</label>
+          <div class="input-with-unit"><input type="number" id="guyLead" value="35"><span class="input-unit">ft</span></div>
+        </div>
+        <div class="form-group">
+          <label>Number of Parallel Down Guys</label>
+          <select id="guyCount">
+            <option value="1" selected>1 Guy Strand</option>
+            <option value="2">2 Parallel Guys</option>
+            <option value="3">3 Parallel Guys</option>
+            <option value="4">4 Parallel Guys</option>
+          </select>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Guy Strand & Anchor Sizing</h3>
+        <div class="metric-box">
+          <div class="metric-header"><span>Factored Guy Tension (Grade B 1.65×)</span><span class="metric-standard">NESC Table 253-1</span></div>
+          <div class="metric-value-row"><span class="metric-value" id="guyResTens">--</span><span class="metric-unit">${isSI ? "kN/guy" : "lbf/guy"}</span></div>
+          <div class="status-badge pass" id="guyBadge">--</div>
+        </div>
+        <div class="breakdown-card">
+          <div class="breakdown-title">Geometry, Strand Selection & Pole Thrust</div>
+          <div class="breakdown-row"><span>Recommended EHS Strand</span><strong id="guyBkStrand">--</strong></div>
+          <div class="breakdown-row"><span>Strand Utilization (0.90φ RBS)</span><strong id="guyBkUtil">--</strong></div>
+          <div class="breakdown-row"><span>Guy Angle / Lead-to-Height</span><strong id="guyBkAngle">--</strong></div>
+          <div class="breakdown-row"><span>Guy Wire Slope Length</span><strong id="guyBkLen">--</strong></div>
+          <div class="breakdown-row"><span>Pole Axial Down-Thrust</span><strong id="guyBkThrust">--</strong></div>
+        </div>
+        <div class="field-report-bar">
+          <button class="field-report-btn" id="guyCopyBtn">📋 Copy Field Summary</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  let lastSummary = "";
+  const calc = () => {
+    const load = parseFloat(document.getElementById("guyLoad").value) || 12000;
+    const ht = Math.max(5, parseFloat(document.getElementById("guyHt").value) || 55);
+    const lead = Math.max(5, parseFloat(document.getElementById("guyLead").value) || 35);
+    const count = parseInt(document.getElementById("guyCount").value) || 1;
+
+    const angleRad = Math.atan2(ht, lead);
+    const angleDeg = (angleRad * 180) / Math.PI;
+    const lenFt = Math.sqrt(ht * ht + lead * lead);
+    const unfact = (load / count) / Math.max(0.1, Math.cos(angleRad));
+    const fact = unfact * 1.65;
+    const thrust = unfact * count * Math.sin(angleRad);
+
+    const catalog = [
+      { name: "3/8\" 7-Strand EHS Steel", rbs: 15400, phi: 13860 },
+      { name: "7/16\" 7-Strand EHS Steel", rbs: 20800, phi: 18720 },
+      { name: "1/2\" 7-Strand EHS Steel", rbs: 26900, phi: 24210 },
+      { name: "9/16\" 7-Strand EHS Steel", rbs: 35000, phi: 31500 },
+      { name: "5/8\" 19-Strand EHS Steel", rbs: 42400, phi: 38160 }
+    ];
+    const chosen = catalog.find(s => s.phi >= fact) || catalog[catalog.length - 1];
+    const util = (fact / chosen.phi) * 100.0;
+    const pass = util <= 100.0 && angleDeg <= 60.0;
+
+    const fMult = isSI ? 0.00444822 : 1.0;
+    const lMult = isSI ? 0.3048 : 1.0;
+    document.getElementById("guyResTens").textContent = isSI ? (fact * fMult).toFixed(2) : Math.round(fact).toLocaleString();
+    const badge = document.getElementById("guyBadge");
+    badge.className = `status-badge ${pass ? "pass" : (util > 100 ? "alert" : "warn")}`;
+    badge.textContent = util > 100
+      ? "OVERLOADED STRAND — Add parallel guys or lengthen anchor lead"
+      : angleDeg > 60
+        ? `STEEP GUY ANGLE (${angleDeg.toFixed(1)}°) — High pole buckling risk`
+        : `PASS — Use ${count} × ${chosen.name}`;
+
+    document.getElementById("guyBkStrand").textContent = `${count} × ${chosen.name}`;
+    document.getElementById("guyBkUtil").textContent = `${util.toFixed(1)}%`;
+    document.getElementById("guyBkAngle").textContent = `${angleDeg.toFixed(1)}° (L/H = ${(lead / ht).toFixed(2)})`;
+    document.getElementById("guyBkLen").textContent = `${(lenFt * lMult).toFixed(1)} ${isSI ? "m" : "ft"}`;
+    document.getElementById("guyBkThrust").textContent = isSI ? `${(thrust * fMult).toFixed(1)} kN` : `${Math.round(thrust).toLocaleString()} lbf`;
+
+    lastSummary = `Horizontal Pull: ${load} lbf | Attachment: ${ht} ft | Lead: ${lead} ft (${angleDeg.toFixed(1)}°)\nFactored Tension (1.65×): ${Math.round(fact)} lbf/guy | Pole Thrust: ${Math.round(thrust)} lbf\nRecommended: ${count} × ${chosen.name} (${util.toFixed(1)}% utilization)`;
+  };
+
+  ["guyLoad", "guyHt", "guyLead", "guyCount"].forEach(id => {
+    document.getElementById(id).addEventListener("input", calc);
+    document.getElementById(id).addEventListener("change", calc);
+  });
+  document.getElementById("guyCopyBtn").addEventListener("click", (e) => copyFieldReport("Guy Wire & Anchor Sizing", lastSummary, e.target));
+  calc();
+}
+
+// Construction & Stringing 3: Drilled Pier / Caisson Foundation (Broms Method)
+function renderDrilledPierTool(container) {
+  container.innerHTML = `
+    <div class="tool-workspace">
+      <div class="panel">
+        <h3>Drilled Pier / Caisson (Broms Method)</h3>
+        <p class="panel-desc">IEEE Std 691 / ASCE Manual 113 rigid concrete shaft lateral shear & overturning capacity</p>
+        <div class="form-group">
+          <label>Subsurface Soil Model</label>
+          <select id="pierSoil">
+            <option value="clay" selected>Cohesive Clay (Undrained Shear s_u)</option>
+            <option value="sand">Cohesionless Sand (Friction Angle φ)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Shaft Diameter (B)</label>
+          <div class="input-with-unit"><input type="number" id="pierDiam" value="5.0" step="0.5"><span class="input-unit">ft</span></div>
+        </div>
+        <div class="form-group">
+          <label>Embedment Depth (L)</label>
+          <div class="input-with-unit"><input type="number" id="pierDepth" value="18.0" step="1"><span class="input-unit">ft</span></div>
+        </div>
+        <div class="form-group">
+          <label>Applied Ground-Line Moment (M)</label>
+          <div class="input-with-unit"><input type="number" id="pierMom" value="900" step="50"><span class="input-unit">ft-kips</span></div>
+        </div>
+        <div class="form-group">
+          <label>Applied Ground-Line Shear (V)</label>
+          <div class="input-with-unit"><input type="number" id="pierShear" value="25" step="2"><span class="input-unit">kips</span></div>
+        </div>
+        <div class="form-group" id="pierClayGroup">
+          <label>Clay Undrained Shear Strength (s_u)</label>
+          <div class="input-with-unit"><input type="number" id="pierSu" value="1500" step="100"><span class="input-unit">psf</span></div>
+        </div>
+        <div class="form-group" id="pierSandGroup" style="display:none;">
+          <label>Sand Friction Angle (φ) & Unit Weight (γ)</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="input-with-unit"><input type="number" id="pierPhi" value="34"><span class="input-unit">deg</span></div>
+            <div class="input-with-unit"><input type="number" id="pierGamma" value="115"><span class="input-unit">pcf</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Lateral Overturning Capacity</h3>
+        <div class="metric-box">
+          <div class="metric-header"><span>Overturning Safety Factor (Target ≥ 2.0)</span><span class="metric-standard">IEEE Std 691</span></div>
+          <div class="metric-value-row"><span class="metric-value" id="pierResSf">--</span><span class="metric-unit">: 1</span></div>
+          <div class="status-badge pass" id="pierBadge">--</div>
+        </div>
+        <div class="breakdown-card">
+          <div class="breakdown-title">Broms Geotechnical Summary</div>
+          <div class="breakdown-row"><span>Ultimate Lateral Shear (H_u)</span><strong id="pierBkHu">--</strong></div>
+          <div class="breakdown-row"><span>Ultimate Moment Capacity (M_u)</span><strong id="pierBkMu">--</strong></div>
+          <div class="breakdown-row"><span>Demand / Capacity Ratio (DCR)</span><strong id="pierBkDcr">--</strong></div>
+          <div class="breakdown-row"><span>Min Depth for SF ≥ 2.0</span><strong id="pierBkMinL">--</strong></div>
+        </div>
+        <div class="field-report-bar">
+          <button class="field-report-btn" id="pierCopyBtn">📋 Copy Field Summary</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  let lastSummary = "";
+  const calc = () => {
+    const soil = document.getElementById("pierSoil").value;
+    document.getElementById("pierClayGroup").style.display = soil === "clay" ? "block" : "none";
+    document.getElementById("pierSandGroup").style.display = soil === "sand" ? "block" : "none";
+
+    const b = Math.max(1.5, parseFloat(document.getElementById("pierDiam").value) || 5.0);
+    const l = Math.max(4.0, parseFloat(document.getElementById("pierDepth").value) || 18.0);
+    const mApp = Math.max(0, parseFloat(document.getElementById("pierMom").value) || 900);
+    const vApp = Math.max(0.1, parseFloat(document.getElementById("pierShear").value) || 25);
+    const e = mApp / vApp;
+
+    let hu = 0;
+    if (soil === "clay") {
+      const cuKsf = Math.max(0.2, (parseFloat(document.getElementById("pierSu").value) || 1500) / 1000.0);
+      const z0 = 1.5 * b;
+      const effL = Math.max(1.0, l - z0);
+      let low = 0.0, high = effL;
+      for (let i = 0; i < 30; i++) {
+        const mid = (low + high) / 2.0;
+        const g = effL - mid;
+        if (mid * (e + z0 + 0.5 * mid) < 0.25 * g * g) low = mid;
+        else high = mid;
+      }
+      const f = (low + high) / 2.0;
+      hu = 9.0 * cuKsf * b * f;
+    } else {
+      const phiDeg = Math.min(45, Math.max(22, parseFloat(document.getElementById("pierPhi").value) || 34));
+      const gammaKcf = Math.max(0.06, (parseFloat(document.getElementById("pierGamma").value) || 115) / 1000.0);
+      const kp = Math.pow(Math.tan(Math.PI / 4.0 + (phiDeg * Math.PI) / 360.0), 2);
+      hu = (0.5 * gammaKcf * b * Math.pow(l, 3) * kp) / (e + l);
+    }
+
+    const mu = hu * e;
+    const sf = hu / vApp;
+    const dcr = hu > 0 ? vApp / hu : 99;
+    const minL = sf >= 2.0 ? l : Math.ceil(l * Math.pow(2.0 / Math.max(0.2, sf), 0.45));
+
+    document.getElementById("pierResSf").textContent = sf.toFixed(2);
+    const badge = document.getElementById("pierBadge");
+    badge.className = `status-badge ${sf >= 2.0 ? "pass" : (sf >= 1.5 ? "warn" : "alert")}`;
+    badge.textContent = sf >= 2.0
+      ? `PASS — Meets IEEE 691 Broms Criteria (DCR ${dcr.toFixed(2)})`
+      : `INCREASE DEPTH — Recommend ≥ ${minL} ft embedment for SF ≥ 2.0`;
+
+    document.getElementById("pierBkHu").textContent = `${hu.toFixed(1)} kips`;
+    document.getElementById("pierBkMu").textContent = `${Math.round(mu).toLocaleString()} ft-kips`;
+    document.getElementById("pierBkDcr").textContent = dcr.toFixed(2);
+    document.getElementById("pierBkMinL").textContent = `${minL} ft`;
+
+    lastSummary = `Soil: ${soil.toUpperCase()} | Pier: ${b} ft dia × ${l} ft deep\nApplied: M = ${mApp} ft-kips, V = ${vApp} kips\nUltimate: H_u = ${hu.toFixed(1)} kips, M_u = ${Math.round(mu)} ft-kips\nSafety Factor: ${sf.toFixed(2)}:1 (DCR ${dcr.toFixed(2)}) | Min Depth (SF>=2): ${minL} ft`;
+  };
+
+  ["pierSoil", "pierDiam", "pierDepth", "pierMom", "pierShear", "pierSu", "pierPhi", "pierGamma"].forEach(id => {
+    document.getElementById(id).addEventListener("input", calc);
+    document.getElementById(id).addEventListener("change", calc);
+  });
+  document.getElementById("pierCopyBtn").addEventListener("click", (e) => copyFieldReport("Broms Drilled Pier Foundation", lastSummary, e.target));
   calc();
 }

@@ -32,6 +32,7 @@
     <button class="nav-tab" data-category="lightning">Lightning & Grounding</button>
     <button class="nav-tab" data-category="conductor">Conductor & Hardware</button>
     <button class="nav-tab" data-category="row_env">Right-of-Way & Env</button>
+    <button class="nav-tab" data-category="construction">Construction & Stringing</button>
     <button class="nav-tab" data-category="glossary">Glossary</button>
     <button class="nav-tab" data-category="study">Study & Quiz</button>
   </nav>
@@ -39,7 +40,7 @@
   <!-- Main Content Area -->
   <main>
     <div class="search-container">
-      <input type="text" id="globalSearchInput" class="search-input" placeholder="Search all calculators, simulations, and standards (e.g., Catenary, IEEE 738, ASCE 10, Drake)...">
+      <input type="text" id="globalSearchInput" class="search-input" placeholder="Search calculators, 67 conductors, & standards (e.g., FERC 881, IEEE 524, NERC MVCD, Drake)...">
     </div>
 
     <div id="contentArea"></div>
@@ -66,12 +67,13 @@
       </div>
 
       <div class="chat-quick-chips">
-        <button class="quick-chip" onclick="askQuickQuestion('How do I calculate NESC 250B Heavy ice load and running angle pull?')">NESC 250 Ice/Angle</button>
-        <button class="quick-chip" onclick="askQuickQuestion('How is Surge Impedance Loading (SIL) calculated for a 3-phase line?')">Impedance & SIL</button>
-        <button class="quick-chip" onclick="askQuickQuestion('How do I check for phase clash during conductor ice galloping?')">Galloping Ellipses</button>
-        <button class="quick-chip" onclick="askQuickQuestion('How does conductor surface emissivity affect ampacity?')">Emissivity & Rating</button>
-        <button class="quick-chip" onclick="askQuickQuestion('How is live-line Minimum Approach Distance calculated?')">OSHA MAD</button>
         <button class="quick-chip" onclick="askQuickQuestion('What are the core requirements of FERC Order 881 for AAR?')">FERC 881 AAR</button>
+        <button class="quick-chip" onclick="askQuickQuestion('How do I calculate stringing block load and sheave diameter per IEEE 524?')">IEEE 524 Stringing</button>
+        <button class="quick-chip" onclick="askQuickQuestion('How is guy wire tension and anchor holding capacity calculated?')">Guy & Anchor</button>
+        <button class="quick-chip" onclick="askQuickQuestion('How does the Broms drilled pier foundation method work?')">Drilled Pier</button>
+        <button class="quick-chip" onclick="askQuickQuestion('How is NERC FAC-003 MVCD vegetation clearance calculated?')">NERC FAC-003</button>
+        <button class="quick-chip" onclick="askQuickQuestion('How is Surge Impedance Loading (SIL) calculated for a 3-phase line?')">Impedance & SIL</button>
+        <button class="quick-chip" onclick="askQuickQuestion('How is live-line Minimum Approach Distance calculated?')">OSHA MAD</button>
       </div>
 
       <div class="chat-messages-area" id="chatMessagesArea"></div>

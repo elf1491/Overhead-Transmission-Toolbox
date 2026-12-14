@@ -681,11 +681,207 @@ object GlossaryRepository {
             term = "Catenary Aerial Marker Spheres (Warning Balls)",
             definition = "Aviation warning spheres (minimum 36 inches / 91 cm diameter) installed on overhead transmission conductors or shield wires traversing waterways and highways.",
             practicalEngineeringContext = "Must alternate in aviation orange, white, and yellow colors with maximum spacing of 200 feet (61 m) along the highest catenary wire."
+        ),
+        // --- Expanded Overhead Transmission & Construction Glossary ---
+        GlossaryTerm(
+            id = "ext_01",
+            category = "Line Design",
+            standardRef = "NESC C2-2023 Rule 250B / Table 250-1",
+            term = "NESC Loading Districts (Heavy, Medium, Light)",
+            definition = "Geographic weather loading zones prescribing combined radial glaze ice thickness, transverse wind pressure, ambient temperature, and additive constant K.",
+            practicalEngineeringContext = "Heavy district specifies 0.50 in radial ice, 4 psf wind, 0°F, and K = 0.30 lb/ft. Engineers also check Rule 250C extreme wind and Rule 250D extreme ice with concurrent wind."
+        ),
+        GlossaryTerm(
+            id = "ext_02",
+            category = "Line Design",
+            standardRef = "ASCE Manual 74 / NESC Rule 252",
+            term = "Weight Span vs. Wind Span",
+            definition = "Wind span is the average of the two adjacent horizontal span lengths supporting transverse wind load; weight span is the horizontal distance between the low points of adjacent catenaries supporting vertical dead and ice load.",
+            practicalEngineeringContext = "In hilly terrain, a tower in a valley can experience negative weight span (uplift), requiring hold-down weights or dead-end structures."
+        ),
+        GlossaryTerm(
+            id = "ext_03",
+            category = "Line Design",
+            standardRef = "ASCE Manual 74 Section 2.4",
+            term = "Differential Ice (Unbalanced Longitudinal Load)",
+            definition = "Longitudinal tension imbalance across a tangent or angle structure caused by unequal ice accumulation or sudden ice shedding on one adjacent span.",
+            practicalEngineeringContext = "Can twist lattice crossarms or fail tangent monopoles in cascade; mitigated by designing anti-cascading dead-end structures every 5 to 10 miles."
+        ),
+        GlossaryTerm(
+            id = "ext_04",
+            category = "Line Design",
+            standardRef = "IEEE Std 738 / CIGRE TB 601",
+            term = "Dynamic Line Rating (DLR)",
+            definition = "Real-time transmission line thermal capacity calculated continuously from field sensors measuring live wind speed/direction, ambient temperature, solar irradiance, conductor temperature, or line tension/sag.",
+            practicalEngineeringContext = "Goes beyond FERC 881 Ambient-Adjusted Ratings (AAR) by capturing actual convective wind cooling, frequently unlocking 20%–45% extra transfer capacity."
+        ),
+        GlossaryTerm(
+            id = "ext_05",
+            category = "Line Design",
+            standardRef = "ASCE Manual 74 / IEEE Std 1283",
+            term = "Conductor Creep (Permanent Plastic Elongation)",
+            definition = "Time-dependent inelastic metallurgical stretching of aluminum strands under sustained everyday mechanical tension and elevated operating temperatures.",
+            practicalEngineeringContext = "Increases final conductor sag over a 10–30 year service life. Designers prestretch conductors or apply initial stringing creep compensation offsets."
+        ),
+        GlossaryTerm(
+            id = "ext_06",
+            category = "Conductor and Hardware",
+            standardRef = "EPRI Red Book / IEEE Std 1313",
+            term = "Surge Impedance Loading (SIL)",
+            definition = "The three-phase power transfer level (SIL = V_LL² / Z_c) at which a transmission line's inductive reactive power absorption exactly equals its shunt capacitive charging generation.",
+            practicalEngineeringContext = "Operating near SIL yields a flat voltage profile (~130 MW at 230 kV, ~900 MW at 500 kV). Below SIL lines generate net MVAR (Ferranti voltage rise); above SIL lines require shunt capacitors."
+        ),
+        GlossaryTerm(
+            id = "ext_07",
+            category = "Conductor and Hardware",
+            standardRef = "ASTM B779",
+            term = "ACSR/TW (Trapezoidal-Shaped Wire Conductor)",
+            definition = "Aluminum Conductor Steel-Reinforced constructed with interlocking trapezoidal aluminum wires instead of round strands, achieving ~90%–95% fill factor.",
+            practicalEngineeringContext = "Provides either ~10% smaller outer diameter for the same kcmil (lowering wind & ice loads) or up to 25% more aluminum cross-section in the same outer diameter."
+        ),
+        GlossaryTerm(
+            id = "ext_08",
+            category = "Conductor and Hardware",
+            standardRef = "IEC 60815-1 / IEEE Std 957",
+            term = "ESDD & NSDD (Insulator Pollution Metrics)",
+            definition = "Equivalent Salt Deposit Density (mg NaCl/cm²) measures conductive soluble contamination, while Non-Soluble Deposit Density (mg/cm²) measures inert dust/clay binding moisture on insulator sheds.",
+            practicalEngineeringContext = "Field swab testing determines Site Pollution Severity (SPS) class, driving required specific creepage distance (16 to 31 mm/kV) or RTV silicone coating programs."
+        ),
+        GlossaryTerm(
+            id = "ext_09",
+            category = "Conductor and Hardware",
+            standardRef = "IEEE Std 951 / ANSI C29",
+            term = "V-String Insulator Assembly",
+            definition = "Two suspension insulator strings arranged in a V configuration anchored to a crossarm to restrain lateral conductor blowout swing.",
+            practicalEngineeringContext = "Eliminates insulator swing toward tower steel, narrowing phase-to-tower window clearance and reducing required Right-of-Way corridor width on 230–765 kV lines."
+        ),
+        GlossaryTerm(
+            id = "ext_10",
+            category = "Conductor and Hardware",
+            standardRef = "EPRI Orange Book / CIGRE TB 273",
+            term = "Wake-Induced Subspan Oscillation",
+            definition = "Aerodynamic flutter (1 to 4 Hz) occurring on leeward subconductors in bundled phases caused by turbulent airflow wakes shed from windward subconductors.",
+            practicalEngineeringContext = "Can cause subconductor clashing and spacer clamp fatigue; mitigated by asymmetric subspan spacing and elastomeric spacer-dampers."
+        ),
+        GlossaryTerm(
+            id = "ext_11",
+            category = "Conductor and Hardware",
+            standardRef = "IEEE Std 1138",
+            term = "OPGW Short-Circuit Fault Rating (I²t)",
+            definition = "Thermal energy withstand rating (in kA²·s) of an Optical Ground Wire during single-line-to-ground faults without exceeding aluminum/steel core annealing or optical fiber buffer temperature limits.",
+            practicalEngineeringContext = "Undersized OPGW near high-fault-duty substations can melt or sever during line faults; often paired with a second high-conductivity OHGW to split fault return current."
+        ),
+        GlossaryTerm(
+            id = "ext_12",
+            category = "Conductor and Hardware",
+            standardRef = "IEEE Std 664 / EPRI",
+            term = "Helical Armor Rods",
+            definition = "Preformed spiral aluminum alloy rods wrapped tightly around a conductor at suspension clamp attachment points.",
+            practicalEngineeringContext = "Reduces static bending stress, protects outer strands from clamp crushing, shields against power-arc burn, and provides modest aeolian vibration fatigue relief."
+        ),
+        GlossaryTerm(
+            id = "ext_13",
+            category = "Conductor and Hardware",
+            standardRef = "EPRI Red Book",
+            term = "Phase Transposition Structure",
+            definition = "Specialized transmission structure that cyclically rotates the physical spatial positions of Phases A, B, and C along a long transmission corridor.",
+            practicalEngineeringContext = "Balances per-phase inductive reactance and capacitive susceptance on long EHV lines (>50–100 miles), minimizing negative-sequence currents and telephone/pipeline induction."
+        ),
+        GlossaryTerm(
+            id = "ext_14",
+            category = "Inspection and Assessment",
+            standardRef = "ASCE 48 / IEEE Std 751",
+            term = "Tubular Steel Pole Slip-Joint Overlap",
+            definition = "Telescoping friction splice connecting tapered polygonal steel pole sections, requiring minimum overlap of 1.5 times the maximum inside flat-to-flat diameter.",
+            practicalEngineeringContext = "Inspectors verify slip-joint jacking marks and weld toe cracking (especially near base plates and handholes) to ensure full moment transfer."
+        ),
+        GlossaryTerm(
+            id = "ext_15",
+            category = "Inspection and Assessment",
+            standardRef = "ANSI C119.4 / EPRI",
+            term = "Compression Splice Resistance & IR Hot-Spot",
+            definition = "Elevated electrical contact resistance inside an aluminum compression sleeve caused by improper cleaning, missing inhibitor compound, or steel-core centering errors.",
+            practicalEngineeringContext = "Infrared thermography detects ΔT > 15°C–30°C anomalies; degraded splices can anneal aluminum strands and drop energized conductors under peak summer loads."
+        ),
+        GlossaryTerm(
+            id = "ext_16",
+            category = "Lightning and Grounding",
+            standardRef = "IEEE Std 80 / IEEE Std 81",
+            term = "Fall-of-Potential (3-Point) Ground Resistance Test",
+            definition = "Field measurement injecting test current between a grounding electrode and remote current probe while sweeping a voltage probe to identify the 61.8% flat potential plateau.",
+            practicalEngineeringContext = "Requires disconnecting overhead ground wires (or using a high-frequency clamp-on tower ground tester) so parallel adjacent tower footings do not skew readings."
+        ),
+        GlossaryTerm(
+            id = "ext_17",
+            category = "Lightning and Grounding",
+            standardRef = "IEEE Std 1243 / IEEE C62.11",
+            term = "Transmission Line Surge Arrester (TLA)",
+            definition = "Externally gapped (EGLA) or non-gapped (NGLA) metal-oxide varistor arresters installed in parallel with line insulator strings on high-isokeraunic or high-footing-resistance towers.",
+            practicalEngineeringContext = "Clamps crossarm overvoltage below string CFO during direct lightning hits, virtually eliminating backflashover outages where rocky soil prevents low footing resistance."
+        ),
+        GlossaryTerm(
+            id = "ext_18",
+            category = "Construction and Stringing",
+            standardRef = "IEEE Std 524-2016 Section 9",
+            term = "Stringing Block Sheave-to-Conductor Diameter Ratio",
+            definition = "Minimum ratio of stringing traveler root groove diameter to conductor outside diameter required to prevent permanent strand kinking, birdcaging, or core fatigue during tension stringing.",
+            practicalEngineeringContext = "IEEE 524 specifies ≥20× conductor diameter for pulling/angle blocks and HTLS conductors (ACSS/ACCC), and ≥14× for minor tangent travelers."
+        ),
+        GlossaryTerm(
+            id = "ext_19",
+            category = "Construction and Stringing",
+            standardRef = "IEEE Std 524-2016",
+            term = "Conductor Birdcaging",
+            definition = "Permanent outward buckling and separation of outer aluminum strands from the steel or composite core into a cage-like bulge.",
+            practicalEngineeringContext = "Caused by excessive bending over undersized stringing sheaves, axial compression during pulling, or sudden tension release; severely weakens the conductor and requires cutting/splicing."
+        ),
+        GlossaryTerm(
+            id = "ext_20",
+            category = "Construction and Stringing",
+            standardRef = "IEEE Std 524 / NESC Section 26",
+            term = "Guy Wire Lead-to-Height Ratio",
+            definition = "Horizontal distance from the pole base to the ground anchor divided by the vertical height of the guy attachment point.",
+            practicalEngineeringContext = "Optimal lead-to-height ratio is ≥ 1.0 (≤45° guy angle). Steep ratios (<0.58 or >60°) multiply guy wire tension and induce dangerous axial buckling compression in the pole."
+        ),
+        GlossaryTerm(
+            id = "ext_21",
+            category = "Construction and Stringing",
+            standardRef = "IEEE Std 691 / ASCE Manual 113",
+            term = "Broms Drilled Pier Lateral Capacity Method",
+            definition = "Classical geotechnical analytical method predicting ultimate lateral shear and overturning moment resistance of rigid drilled concrete shafts in cohesive clay or granular sand.",
+            practicalEngineeringContext = "Used for preliminary transmission monopole and H-frame caisson sizing, neglecting top 1.5·B clay crust resistance and checking safety factor ≥ 2.0 against factored overturning moments."
+        ),
+        GlossaryTerm(
+            id = "ext_22",
+            category = "Construction and Stringing",
+            standardRef = "IEEE Std 524-2016 Section 11",
+            term = "Tension Stringing (Puller-Tensioner Method)",
+            definition = "Controlled conductor installation method keeping wires suspended off the ground under continuous bullwheel back-tension while pulling through tower-mounted traveler blocks.",
+            practicalEngineeringContext = "Prevents aluminum surface abrasion (which triggers EHV corona noise), protects crops/environment, and enables energized crossing over roadways via guard structures."
+        ),
+        GlossaryTerm(
+            id = "ext_23",
+            category = "Construction and Stringing",
+            standardRef = "IEEE Std 524 / ANSI C119.4",
+            term = "Implosive Compression Splice",
+            definition = "High-energy field splicing method using a precision detonating cord wrapped around an aluminum sleeve to uniformly cold-weld the sleeve onto conductor strands.",
+            practicalEngineeringContext = "Produces exceptionally low electrical resistance and uniform 360° compression without heavy hydraulic presses, commonly used on large EHV ACSR/ACSS bundles."
+        ),
+        GlossaryTerm(
+            id = "ext_24",
+            category = "Construction and Stringing",
+            standardRef = "IEEE Std 524 / OSHA 1910.269",
+            term = "Running Ground (Traveling Ground)",
+            definition = "Spring-loaded conductive roller assembly clamped onto a moving conductor or pulling rope and bonded to a ground grid during stringing operations.",
+            practicalEngineeringContext = "Drains dangerous induced AC voltages and static charges when stringing parallel to energized transmission circuits, safeguarding puller/tensioner crews."
         )
     )
 
     fun termsForCategory(category: String): List<GlossaryTerm> {
-        return allTerms.filter { it.category.equals(category, ignoreCase = true) }
+        val normalizedTarget = category.replace("&", "and").trim()
+        return allTerms.filter {
+            it.category.replace("&", "and").equals(normalizedTarget, ignoreCase = true)
+        }
     }
 
     fun searchTerms(query: String): List<GlossaryTerm> {

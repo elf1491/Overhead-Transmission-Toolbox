@@ -118,11 +118,12 @@ fun LineDesignScreen(
 @Composable
 fun CatenaryCalculator(unitSystem: UnitSystem = UnitSystem.IMPERIAL) {
     val isMetric = unitSystem == UnitSystem.METRIC
+    var selectedConductor by remember { mutableStateOf(STANDARD_CONDUCTORS[1]) } // Drake
     var spanStr by remember { mutableStateOf("800") }
-    var weightStr by remember { mutableStateOf("1.094") } // Drake ACSR lb/ft
+    var weightStr by remember { mutableStateOf(STANDARD_CONDUCTORS[1].weightLbPerFt.toString()) }
     var tensionStr by remember { mutableStateOf("6300") } // ~20% of Drake RTS
     var heightStr by remember { mutableStateOf("65") } // ft
-    var rbsStr by remember { mutableStateOf("31500") } // Drake RTS
+    var rbsStr by remember { mutableStateOf(STANDARD_CONDUCTORS[1].ratedBreakingStrengthLbf.toInt().toString()) }
 
     val span = spanStr.toDoubleOrNull() ?: 800.0
     val weight = weightStr.toDoubleOrNull() ?: 1.094
@@ -157,7 +158,20 @@ fun CatenaryCalculator(unitSystem: UnitSystem = UnitSystem.IMPERIAL) {
         unitSystem = unitSystem
     )
 
-    Spacer(modifier = Modifier.height(16.dp))
+    Spacer(modifier = Modifier.height(14.dp))
+
+    ConductorQuickPicker(
+        selectedConductor = selectedConductor,
+        onConductorSelected = { cond ->
+            selectedConductor = cond
+            weightStr = cond.weightLbPerFt.toString()
+            rbsStr = cond.ratedBreakingStrengthLbf.toInt().toString()
+            tensionStr = (cond.ratedBreakingStrengthLbf * 0.20).toInt().toString()
+        },
+        label = "Conductor Preset (${STANDARD_CONDUCTORS.size} in Library)"
+    )
+
+    Spacer(modifier = Modifier.height(10.dp))
 
     // Inputs
     EngineeringInputField(
@@ -174,8 +188,7 @@ fun CatenaryCalculator(unitSystem: UnitSystem = UnitSystem.IMPERIAL) {
         label = "Conductor Weight per Unit Length",
         value = weightStr,
         onValueChange = { weightStr = it },
-        unit = "lb/ft",
-        presetOptions = listOf("Drake (1.094)" to "1.094", "Hawk (0.655)" to "0.655", "Cardinal (1.226)" to "1.226", "Lapwing (1.792)" to "1.792")
+        unit = "lb/ft"
     )
 
     Spacer(modifier = Modifier.height(10.dp))
@@ -185,7 +198,11 @@ fun CatenaryCalculator(unitSystem: UnitSystem = UnitSystem.IMPERIAL) {
         value = tensionStr,
         onValueChange = { tensionStr = it },
         unit = "lbf",
-        presetOptions = listOf("15% RTS" to "4725", "20% RTS" to "6300", "25% RTS" to "7875")
+        presetOptions = listOf(
+            "15% RTS" to (rbs * 0.15).toInt().toString(),
+            "20% RTS" to (rbs * 0.20).toInt().toString(),
+            "25% RTS" to (rbs * 0.25).toInt().toString()
+        )
     )
 
     Spacer(modifier = Modifier.height(10.dp))
@@ -352,8 +369,9 @@ fun RulingSpanCalculator() {
 
 @Composable
 fun BlowoutCalculator() {
-    var diameterStr by remember { mutableStateOf("1.108") } // Drake inches
-    var weightStr by remember { mutableStateOf("1.094") } // Drake lb/ft
+    var selectedConductor by remember { mutableStateOf(STANDARD_CONDUCTORS[1]) } // Drake
+    var diameterStr by remember { mutableStateOf(STANDARD_CONDUCTORS[1].diameterInches.toString()) }
+    var weightStr by remember { mutableStateOf(STANDARD_CONDUCTORS[1].weightLbPerFt.toString()) }
     var windSpeedStr by remember { mutableStateOf("60") } // mph
     var sagStr by remember { mutableStateOf("22") } // ft
     var iceStr by remember { mutableStateOf("0.0") } // inches
@@ -371,7 +389,7 @@ fun BlowoutCalculator() {
     Text(
         text = "Conductor Blowout & Sway Simulator",
         style = MaterialTheme.typography.titleMedium,
-        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+        fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary
     )
     Text(
@@ -390,12 +408,23 @@ fun BlowoutCalculator() {
 
     Spacer(modifier = Modifier.height(14.dp))
 
+    ConductorQuickPicker(
+        selectedConductor = selectedConductor,
+        onConductorSelected = { cond ->
+            selectedConductor = cond
+            diameterStr = cond.diameterInches.toString()
+            weightStr = cond.weightLbPerFt.toString()
+        },
+        label = "Conductor Specification"
+    )
+
+    Spacer(modifier = Modifier.height(10.dp))
+
     EngineeringInputField(
         label = "Conductor Diameter",
         value = diameterStr,
         onValueChange = { diameterStr = it },
-        unit = "in",
-        presetOptions = listOf("Drake (1.108\")" to "1.108", "Hawk (0.858\")" to "0.858", "Cardinal (1.196\")" to "1.196")
+        unit = "in"
     )
 
     Spacer(modifier = Modifier.height(8.dp))
@@ -450,6 +479,7 @@ fun BlowoutCalculator() {
 
 @Composable
 fun AmpacityCalculator() {
+    var selectedConductor by remember { mutableStateOf(STANDARD_CONDUCTORS[1]) } // Drake
     var maxTempStr by remember { mutableStateOf("75") } // °C
     var ambientTempStr by remember { mutableStateOf("35") } // °C
     var windSpeedStr by remember { mutableStateOf("0.61") } // m/s (2 ft/s)
@@ -460,10 +490,10 @@ fun AmpacityCalculator() {
     val wind = windSpeedStr.toDoubleOrNull() ?: 0.61
     val solar = solarStr.toDoubleOrNull() ?: 1000.0
 
-    val result = remember(maxTemp, ambTemp, wind, solar) {
+    val result = remember(selectedConductor, maxTemp, ambTemp, wind, solar) {
         LineDesignEngine.calculateAmpacityIeee738(
-            conductorDiameterMm = 28.1, // Drake
-            conductorResistance75cOhmPerKm = 0.072,
+            conductorDiameterMm = selectedConductor.diameterMm,
+            conductorResistance75cOhmPerKm = selectedConductor.acResistance75cOhmPerKm,
             maxAllowableTempC = maxTemp,
             ambientTempC = ambTemp,
             windSpeedMetersPerSec = wind,
@@ -474,23 +504,35 @@ fun AmpacityCalculator() {
     Text(
         text = "IEEE Std 738 Steady-State Thermal Ampacity",
         style = MaterialTheme.typography.titleMedium,
-        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+        fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary
     )
     Text(
-        text = "Standard heat balance: q_convection + q_radiation = I²·R + q_solar for Drake 795 ACSR",
+        text = "Heat balance: q_convection + q_radiation = I²·R + q_solar for ${selectedConductor.codeWord} (${selectedConductor.type})",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 
     Spacer(modifier = Modifier.height(14.dp))
 
+    ConductorQuickPicker(
+        selectedConductor = selectedConductor,
+        onConductorSelected = { cond ->
+            selectedConductor = cond
+            maxTempStr = cond.maxOperatingTempC.toString()
+        },
+        label = "Phase Conductor",
+        includeGroundWires = false
+    )
+
+    Spacer(modifier = Modifier.height(10.dp))
+
     EngineeringInputField(
         label = "Max Conductor Operating Temperature",
         value = maxTempStr,
         onValueChange = { maxTempStr = it },
         unit = "°C",
-        presetOptions = listOf("75°C (Standard ACSR)" to "75", "100°C (Emergency)" to "100", "200°C (ACSS)" to "200")
+        presetOptions = listOf("75°C (ACSR)" to "75", "100°C (Emerg)" to "100", "180°C (ACCC)" to "180", "200°C (ACSS)" to "200")
     )
 
     Spacer(modifier = Modifier.height(8.dp))
@@ -620,39 +662,39 @@ fun EmissivityCalculator() {
 
     Spacer(modifier = Modifier.height(12.dp))
 
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        EngineeringInputField(
-            label = "Surface Emissivity (ε)",
-            value = customEpsStr,
-            onValueChange = { customEpsStr = it },
-            modifier = Modifier.weight(1f)
-        )
-        EngineeringInputField(
-            label = "Solar Absorptivity (α)",
-            value = customAlphaStr,
-            onValueChange = { customAlphaStr = it },
-            modifier = Modifier.weight(1f)
-        )
-    }
+    EngineeringInputField(
+        label = "Surface Emissivity (ε)",
+        value = customEpsStr,
+        onValueChange = { customEpsStr = it }
+    )
 
     Spacer(modifier = Modifier.height(8.dp))
 
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        EngineeringInputField(
-            label = "Conductor Temp (Tc)",
-            value = tcStr,
-            onValueChange = { tcStr = it },
-            unit = "°C",
-            modifier = Modifier.weight(1f)
-        )
-        EngineeringInputField(
-            label = "Ambient Temp (Ta)",
-            value = taStr,
-            onValueChange = { taStr = it },
-            unit = "°C",
-            modifier = Modifier.weight(1f)
-        )
-    }
+    EngineeringInputField(
+        label = "Solar Absorptivity (α)",
+        value = customAlphaStr,
+        onValueChange = { customAlphaStr = it }
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    EngineeringInputField(
+        label = "Conductor Operating Temp (Tc)",
+        value = tcStr,
+        onValueChange = { tcStr = it },
+        unit = "°C",
+        presetOptions = listOf("75°C" to "75", "100°C" to "100", "180°C" to "180")
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    EngineeringInputField(
+        label = "Ambient Air Temp (Ta)",
+        value = taStr,
+        onValueChange = { taStr = it },
+        unit = "°C",
+        presetOptions = listOf("25°C" to "25", "35°C" to "35", "40°C" to "40")
+    )
 
     Spacer(modifier = Modifier.height(16.dp))
 
@@ -800,29 +842,22 @@ fun NescClearanceCalculator() {
 
 @Composable
 fun FercAarCalculator() {
+    var selectedConductor by remember { mutableStateOf(STANDARD_CONDUCTORS[1]) } // Drake
     var ambientTempStr by remember { mutableStateOf("20") } // °C
     var isDaytime by remember { mutableStateOf(true) }
     var maxOperatingTempStr by remember { mutableStateOf("75") } // °C
     var voltageStr by remember { mutableStateOf("230") } // kV
-    var conductorType by remember { mutableStateOf("Drake 795 ACSR") }
 
     val ta = ambientTempStr.toDoubleOrNull() ?: 20.0
     val tcMax = maxOperatingTempStr.toDoubleOrNull() ?: 75.0
     val kv = voltageStr.toDoubleOrNull() ?: 230.0
 
-    val (diamMm, rOhmKm) = when (conductorType) {
-        "Hawk 477 ACSR" -> Pair(21.8, 0.119)
-        "Cardinal 954 ACSR" -> Pair(30.4, 0.059)
-        "Curlew 1033 ACSR" -> Pair(31.6, 0.054)
-        else -> Pair(28.1, 0.072) // Drake 795 ACSR
-    }
-
-    val result = remember(ta, isDaytime, tcMax, kv, diamMm, rOhmKm) {
+    val result = remember(selectedConductor, ta, isDaytime, tcMax, kv) {
         FercAarEngine.calculateAar(
             ambientTempC = ta,
             isDaytime = isDaytime,
-            conductorDiameterMm = diamMm,
-            conductorResistance75cOhmPerKm = rOhmKm,
+            conductorDiameterMm = selectedConductor.diameterMm,
+            conductorResistance75cOhmPerKm = selectedConductor.acResistance75cOhmPerKm,
             maxOperatingTempC = tcMax,
             lineVoltageKv = kv
         )
@@ -831,30 +866,26 @@ fun FercAarCalculator() {
     Text(
         text = "FERC Order 881 Ambient-Adjusted Rating (AAR)",
         style = MaterialTheme.typography.titleMedium,
-        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+        fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary
     )
     Text(
-        text = "Mandatory hourly transmission line thermal ratings based on forecasted ambient temperatures and daytime/nighttime solar heating per 18 CFR § 35.28 & IEEE Std 738.",
+        text = "Hourly dynamic transmission ratings based on forecasted ambient air temperature and daytime/nighttime solar heating per 18 CFR § 35.28 & IEEE Std 738.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 
     Spacer(modifier = Modifier.height(14.dp))
 
-    Text("Conductor Specification:", style = MaterialTheme.typography.labelMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-    Spacer(modifier = Modifier.height(6.dp))
-
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-        listOf("Hawk 477 ACSR", "Drake 795 ACSR", "Cardinal 954 ACSR").forEach { cond ->
-            FilterChip(
-                selected = conductorType == cond,
-                onClick = { conductorType = cond },
-                label = { Text(cond) },
-                modifier = Modifier.weight(1f)
-            )
-        }
-    }
+    ConductorQuickPicker(
+        selectedConductor = selectedConductor,
+        onConductorSelected = { cond ->
+            selectedConductor = cond
+            maxOperatingTempStr = cond.maxOperatingTempC.toString()
+        },
+        label = "Phase Conductor Specification",
+        includeGroundWires = false
+    )
 
     Spacer(modifier = Modifier.height(12.dp))
 
@@ -864,74 +895,99 @@ fun FercAarCalculator() {
         onValueChange = { ambientTempStr = it },
         unit = "°C",
         presetOptions = listOf(
-            "-5°C (Winter Night)" to "-5",
-            "15°C (Spring Morning)" to "15",
-            "25°C (Mild Day)" to "25",
-            "38°C (Peak Summer)" to "38"
+            "-5°C (Winter)" to "-5",
+            "15°C (Spring)" to "15",
+            "25°C (Mild)" to "25",
+            "38°C (Summer)" to "38",
+            "43°C (Heat Wave)" to "43"
         )
     )
 
     Spacer(modifier = Modifier.height(10.dp))
 
-    Row(
+    // Clean mobile-safe Switch Card with weighted text column so Switch never clips off-screen
+    Card(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+        ),
+        border = CardDefaults.outlinedCardBorder()
     ) {
-        Column {
-            Text("Solar Radiation Period:", style = MaterialTheme.typography.bodyMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-            Text(
-                if (isDaytime) "Daytime: Full solar heating (1000 W/m²)" else "Nighttime: Zero solar radiation (FERC 881 night bonus)",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        ) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 12.dp)
+            ) {
+                Text(
+                    text = if (isDaytime) "Daytime Solar Period" else "Nighttime Period (AAR Bonus)",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = if (isDaytime) "Full solar heating applied (1,000 W/m²)" else "Zero solar radiation (FERC 881 nighttime headroom)",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Switch(
+                checked = isDaytime,
+                onCheckedChange = { isDaytime = it }
             )
         }
-        Switch(
-            checked = isDaytime,
-            onCheckedChange = { isDaytime = it }
-        )
     }
 
-    Spacer(modifier = Modifier.height(12.dp))
+    Spacer(modifier = Modifier.height(10.dp))
 
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        EngineeringInputField(
-            label = "Max Conductor Operating Temp",
-            value = maxOperatingTempStr,
-            onValueChange = { maxOperatingTempStr = it },
-            unit = "°C",
-            presetOptions = listOf("75°C (ACSR standard)" to "75", "90°C" to "90", "100°C" to "100"),
-            modifier = Modifier.weight(1f)
-        )
-        EngineeringInputField(
-            label = "Line Voltage",
-            value = voltageStr,
-            onValueChange = { voltageStr = it },
-            unit = "kV",
-            presetOptions = listOf("115 kV" to "115", "230 kV" to "230", "500 kV" to "500"),
-            modifier = Modifier.weight(1f)
-        )
-    }
+    EngineeringInputField(
+        label = "Max Conductor Operating Temp",
+        value = maxOperatingTempStr,
+        onValueChange = { maxOperatingTempStr = it },
+        unit = "°C",
+        presetOptions = listOf("75°C (ACSR)" to "75", "90°C" to "90", "100°C (Emerg)" to "100", "200°C (ACSS)" to "200")
+    )
+
+    Spacer(modifier = Modifier.height(10.dp))
+
+    EngineeringInputField(
+        label = "Nominal Line Voltage (L-L)",
+        value = voltageStr,
+        onValueChange = { voltageStr = it },
+        unit = "kV",
+        presetOptions = listOf("115 kV" to "115", "138 kV" to "138", "230 kV" to "230", "345 kV" to "345", "500 kV" to "500")
+    )
 
     Spacer(modifier = Modifier.height(16.dp))
 
     MetricResultBox(
         label = "FERC 881 Ambient-Adjusted Rating (AAR)",
         value = String.format("%.0f", result.aarRatingAmps),
-        unit = "Amperes",
-        statusText = "${if (result.capacityGainPercent >= 0) "+" else ""}${String.format("%.1f", result.capacityGainPercent)}% vs Static 40°C Baseline (${String.format("%.0f", result.staticBaseRatingAmps)} A)",
+        unit = "Amps",
+        secondaryReadout = "Static 40°C Baseline: ${String.format("%.0f", result.staticBaseRatingAmps)} A • ${selectedConductor.codeWord} (${selectedConductor.type})",
+        statusText = "${if (result.capacityGainPercent >= 0) "+" else ""}${String.format("%.1f", result.capacityGainPercent)}% vs Static 40°C Planning Basis",
         isPassed = result.capacityGainPercent >= -5.0,
-        standardRef = result.fercCitation
+        standardRef = "FERC 881 / IEEE 738"
     )
 
     Spacer(modifier = Modifier.height(8.dp))
 
+    val totalMva = (sqrt(3.0) * kv * result.aarRatingAmps) / 1000.0
     MetricResultBox(
-        label = "Transfer Capacity Headroom",
+        label = "Transfer Capacity & Headroom",
         value = "${if (result.capacityGainMva >= 0) "+" else ""}${String.format("%.1f", result.capacityGainMva)}",
-        unit = "MVA (3-Phase)",
-        statusText = "Calculated at ${voltageStr} kV nominal transmission system voltage",
-        isPassed = true,
+        unit = "MVA Δ",
+        secondaryReadout = "Total AAR Transfer @ ${kv.toInt()} kV: ${String.format("%.1f", totalMva)} MVA (3-Phase)",
+        statusText = if (result.capacityGainMva >= 0) "Additional hourly transfer headroom unlocked" else "Mandatory thermal derating during extreme heat",
+        isPassed = result.capacityGainMva >= -1.0,
         standardRef = "S = √3 · V_LL · ΔI"
     )
 
@@ -945,7 +1001,7 @@ fun FercAarCalculator() {
             Text(
                 text = "FERC Compliance & Market Operations Analysis:",
                 style = MaterialTheme.typography.labelMedium,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.height(4.dp))
@@ -955,6 +1011,22 @@ fun FercAarCalculator() {
             )
         }
     }
+
+    Spacer(modifier = Modifier.height(14.dp))
+
+    FieldReportActionBar(
+        reportTitle = "FERC Order 881 AAR (${selectedConductor.codeWord} @ ${kv.toInt()} kV)",
+        reportBody = """
+            Conductor: ${selectedConductor.codeWord} (${selectedConductor.type}, ${selectedConductor.sizeKcmil} kcmil)
+            Forecast Ambient: $ta °C | Solar Period: ${if (isDaytime) "Daytime (1000 W/m²)" else "Nighttime (0 W/m²)"}
+            Max Operating Temp: $tcMax °C | System Voltage: ${kv.toInt()} kV
+            Static 40°C Rating: ${String.format("%.0f", result.staticBaseRatingAmps)} A
+            FERC 881 AAR Rating: ${String.format("%.0f", result.aarRatingAmps)} A (${String.format("%.1f", totalMva)} MVA)
+            Capacity Change: ${if (result.capacityGainPercent >= 0) "+" else ""}${String.format("%.1f", result.capacityGainPercent)}% (${if (result.capacityGainMva >= 0) "+" else ""}${String.format("%.1f", result.capacityGainMva)} MVA)
+            Assessment: ${result.economicBenefitAssessment}
+            Standard: ${result.fercCitation}
+        """.trimIndent()
+    )
 }
 
 @Composable
@@ -1013,21 +1085,11 @@ fun NescLoadingCalculator(unitSystem: UnitSystem = UnitSystem.IMPERIAL) {
 
     Spacer(modifier = Modifier.height(14.dp))
 
-    Text("Conductor Preset:", style = MaterialTheme.typography.labelMedium)
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-    ) {
-        STANDARD_CONDUCTORS.take(10).forEach { cond ->
-            FilterChip(
-                selected = selectedConductor.codeWord == cond.codeWord,
-                onClick = { selectedConductor = cond },
-                label = { Text("${cond.codeWord} (${cond.sizeKcmil.toInt()})") }
-            )
-        }
-    }
+    ConductorQuickPicker(
+        selectedConductor = selectedConductor,
+        onConductorSelected = { selectedConductor = it },
+        label = "Conductor Specification (${STANDARD_CONDUCTORS.size} in Library)"
+    )
 
     Spacer(modifier = Modifier.height(10.dp))
 

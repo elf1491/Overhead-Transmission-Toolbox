@@ -7,6 +7,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -33,7 +35,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.model.CONDUCTOR_TYPES
+import com.example.model.ConductorSpec
 import com.example.model.GlossaryTerm
+import com.example.model.STANDARD_CONDUCTORS
 import com.example.model.UnitSystem
 import com.example.ui.theme.*
 import kotlinx.coroutines.delay
@@ -720,3 +725,218 @@ fun GlossaryCard(
         }
     }
 }
+
+/**
+ * Reusable searchable Conductor Picker modal that lets engineers select any of the 60+
+ * standard conductors (ACSR, ACSR/TW, ACSS, AAAC, AAC, ACCC, ACCR, OHGW, OPGW)
+ * directly inside any calculator without cramping mobile screens.
+ */
+@Composable
+fun ConductorQuickPicker(
+    selectedConductor: ConductorSpec,
+    onConductorSelected: (ConductorSpec) -> Unit,
+    label: String = "Select Conductor from Database",
+    includeGroundWires: Boolean = true,
+    modifier: Modifier = Modifier
+) {
+    var showDialog by remember { mutableStateOf(false) }
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        OutlinedCard(
+            onClick = { showDialog = true },
+            shape = RoundedCornerShape(12.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("conductor_quick_picker_btn")
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = selectedConductor.codeWord,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(4.dp),
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                        ) {
+                            Text(
+                                text = selectedConductor.type,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontFamily = EngineeringMonoFont,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = buildString {
+                            if (selectedConductor.sizeKcmil > 0) append("${selectedConductor.sizeKcmil.toInt()} kcmil • ")
+                            append("Ø ${selectedConductor.diameterInches}\" • ${selectedConductor.weightLbPerFt} lb/ft • ${selectedConductor.standardAmpacityAmps.toInt()} A")
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = EngineeringMonoFont,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Icon(
+                    imageVector = Icons.Default.UnfoldMore,
+                    contentDescription = "Choose conductor",
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+    }
+
+    if (showDialog) {
+        var searchQuery by remember { mutableStateOf("") }
+        var selectedType by remember { mutableStateOf("All") }
+
+        val availableTypes = remember(includeGroundWires) {
+            if (includeGroundWires) CONDUCTOR_TYPES
+            else CONDUCTOR_TYPES.filter { it != "OHGW" && it != "OPGW" }
+        }
+
+        val filteredList = remember(searchQuery, selectedType, includeGroundWires) {
+            STANDARD_CONDUCTORS.filter { c ->
+                val gwOk = includeGroundWires || (c.type != "OHGW" && c.type != "OPGW")
+                val typeOk = selectedType == "All" || c.type.equals(selectedType, ignoreCase = true)
+                val qOk = searchQuery.isBlank() ||
+                        c.codeWord.contains(searchQuery, ignoreCase = true) ||
+                        c.type.contains(searchQuery, ignoreCase = true) ||
+                        c.sizeKcmil.toString().contains(searchQuery) ||
+                        c.strandingAlSt.contains(searchQuery, ignoreCase = true)
+                gwOk && typeOk && qOk
+            }
+        }
+
+        AlertDialog(
+            onDismissRequest = { showDialog = false },
+            title = {
+                Column {
+                    Text(
+                        text = "Conductor Library (${filteredList.size})",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "Tap any conductor to populate specifications",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 420.dp)
+                ) {
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        placeholder = { Text("Search Drake, 795, ACSS, ACCC...") },
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                        singleLine = true,
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
+                    ) {
+                        availableTypes.forEach { t ->
+                            FilterChip(
+                                selected = selectedType == t,
+                                onClick = { selectedType = t },
+                                label = { Text(t, style = MaterialTheme.typography.labelSmall) }
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.weight(1f, fill = false)
+                    ) {
+                        items(filteredList, key = { "${it.type}_${it.codeWord}" }) { cond ->
+                            val isSelected = cond.codeWord == selectedConductor.codeWord && cond.type == selectedConductor.type
+                            Surface(
+                                onClick = {
+                                    onConductorSelected(cond)
+                                    showDialog = false
+                                },
+                                shape = RoundedCornerShape(10.dp),
+                                color = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                                border = CardDefaults.outlinedCardBorder(),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(modifier = Modifier.padding(10.dp)) {
+                                    Row(
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text(
+                                            text = "${cond.codeWord} (${cond.type})",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        Text(
+                                            text = "${cond.standardAmpacityAmps.toInt()} A",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontFamily = EngineeringMonoFont,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                    Text(
+                                        text = "${if (cond.sizeKcmil > 0) "${cond.sizeKcmil.toInt()} kcmil • " else ""}${cond.strandingAlSt} • Ø ${cond.diameterInches}\" • ${cond.weightLbPerFt} lb/ft • RBS ${cond.ratedBreakingStrengthLbf.toInt()} lb",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontFamily = EngineeringMonoFont,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showDialog = false }) {
+                    Text("Close")
+                }
+            }
+        )
+    }
+}
+

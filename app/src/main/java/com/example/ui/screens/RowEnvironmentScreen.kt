@@ -1,17 +1,19 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.model.*
 import com.example.ui.components.*
+import com.example.ui.theme.EngineeringMonoFont
 
 @Composable
 fun RowEnvironmentScreen(
@@ -77,10 +79,10 @@ fun RowEnvironmentScreen(
     ) {
         when (selectedTool) {
             "emf_profile" -> EmfProfileCalculator()
-            "row_width" -> RowWidthCalculator()
+            "row_width" -> RowWidthCalculator(unitSystem = unitSystem)
             "corona_noise" -> CoronaNoiseCalculator()
-            "nerc_mvcd" -> NercMvcdCalculator()
-            "faa_obstruction" -> FaaObstructionCalculator()
+            "nerc_mvcd" -> NercMvcdCalculator(unitSystem = unitSystem)
+            "faa_obstruction" -> FaaObstructionCalculator(unitSystem = unitSystem)
         }
     }
 }
@@ -178,11 +180,12 @@ fun EmfProfileCalculator() {
 }
 
 @Composable
-fun RowWidthCalculator() {
+fun RowWidthCalculator(unitSystem: UnitSystem = UnitSystem.IMPERIAL) {
+    val isMetric = unitSystem == UnitSystem.METRIC
     var voltageStr by remember { mutableStateOf("230") } // kV
     var baseWidthStr by remember { mutableStateOf("25") } // ft
     var sagStr by remember { mutableStateOf("22") } // ft
-    var windPsfStr by remember { mutableStateOf("6") } // psf
+    var windPsfStr by remember { mutableStateOf("6.0") } // psf
 
     val v = voltageStr.toDoubleOrNull() ?: 230.0
     val base = baseWidthStr.toDoubleOrNull() ?: 25.0
@@ -196,11 +199,11 @@ fun RowWidthCalculator() {
     Text(
         text = "Right-of-Way Minimum Corridor Width",
         style = MaterialTheme.typography.titleMedium,
-        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+        fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary
     )
     Text(
-        text = "Calculates minimum legal corridor width per NESC Rule 234 Table 234-1 under conductor blowout sway.",
+        text = "Calculates minimum legal corridor width per NESC Rule 234 Table 234-1 accounting for structure width, wind blowout, electrical clearance, and danger tree buffer.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -208,40 +211,125 @@ fun RowWidthCalculator() {
     Spacer(modifier = Modifier.height(14.dp))
 
     EngineeringInputField(
-        label = "Operating Line Voltage",
+        label = "Operating Line Voltage (L-L)",
         value = voltageStr,
         onValueChange = { voltageStr = it },
-        unit = "kV"
+        unit = "kV",
+        presetOptions = listOf("69 kV" to "69", "115 kV" to "115", "230 kV" to "230", "345 kV" to "345", "500 kV" to "500")
     )
 
-    Spacer(modifier = Modifier.height(8.dp))
+    Spacer(modifier = Modifier.height(10.dp))
 
     EngineeringInputField(
-        label = "Tower Footprint / Crossarm Width",
+        label = "Outer-to-Outer Phase / Crossarm Width",
         value = baseWidthStr,
         onValueChange = { baseWidthStr = it },
-        unit = "ft"
+        unit = "ft",
+        presetOptions = listOf("Monopole (14 ft)" to "14", "H-Frame (25 ft)" to "25", "500kV Lattice (42 ft)" to "42")
     )
 
-    Spacer(modifier = Modifier.height(8.dp))
+    Spacer(modifier = Modifier.height(10.dp))
 
     EngineeringInputField(
         label = "Maximum Mid-Span Conductor Sag",
         value = sagStr,
         onValueChange = { sagStr = it },
-        unit = "ft"
+        unit = "ft",
+        presetOptions = listOf("15 ft" to "15", "22 ft" to "22", "35 ft" to "35")
+    )
+
+    Spacer(modifier = Modifier.height(10.dp))
+
+    EngineeringInputField(
+        label = "NESC Blowout Wind Pressure",
+        value = windPsfStr,
+        onValueChange = { windPsfStr = it },
+        unit = "psf",
+        presetOptions = listOf("4 psf (Light)" to "4.0", "6 psf (NESC 234)" to "6.0", "9 psf (Extreme)" to "9.0")
     )
 
     Spacer(modifier = Modifier.height(16.dp))
 
+    val totalFt = result.totalRecommendedRowWidthFt
+    val totalM = UnitConverter.feetToMeters(totalFt)
+    val halfRowFt = totalFt / 2.0
+
     MetricResultBox(
         label = "Total Minimum Recommended ROW Width",
-        value = "${result.totalRecommendedRowWidthFt.toInt()}",
-        unit = "ft",
-        statusText = "Comprises: Structure ${result.structureBaseWidthFt.toInt()}ft + 2×(Blowout ${String.format("%.1f", result.maxConductorBlowoutFt)}ft + Electrical Clearance ${String.format("%.1f", result.electricalClearanceBufferFt)}ft + Danger Tree Buffer ${result.vegetationDangerTreeBufferFt.toInt()}ft)",
+        value = if (isMetric) String.format("%.1f", totalM) else "${totalFt.toInt()}",
+        unit = if (isMetric) "m" else "ft",
+        secondaryReadout = if (isMetric) "US: ${totalFt.toInt()} ft (±${String.format("%.1f", halfRowFt)} ft from centerline)" else "SI: ${String.format("%.1f", totalM)} m • ±${String.format("%.1f", halfRowFt)} ft from centerline",
+        statusText = "Meets NESC Rule 234 horizontal clearance & blowout envelope",
         isPassed = true,
-        standardRef = result.nescRuleCitation
+        standardRef = "NESC Table 234-1"
     )
+
+    Spacer(modifier = Modifier.height(10.dp))
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)),
+        border = CardDefaults.outlinedCardBorder()
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                text = "Corridor Width Component Breakdown",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            HorizontalDivider(modifier = Modifier.padding(vertical = 2.dp))
+            BreakdownMetricRow("Structure / Outer Phase Width", "${String.format("%.1f", result.structureBaseWidthFt)} ft")
+            BreakdownMetricRow("Conductor Blowout (2 × ${String.format("%.1f", result.maxConductorBlowoutFt)} ft)", "${String.format("%.1f", result.maxConductorBlowoutFt * 2.0)} ft")
+            BreakdownMetricRow("Electrical Clearance (2 × ${String.format("%.1f", result.electricalClearanceBufferFt)} ft)", "${String.format("%.1f", result.electricalClearanceBufferFt * 2.0)} ft")
+            BreakdownMetricRow("Danger Tree Buffer (2 × ${result.vegetationDangerTreeBufferFt.toInt()} ft)", "${(result.vegetationDangerTreeBufferFt * 2.0).toInt()} ft")
+            HorizontalDivider(modifier = Modifier.padding(vertical = 2.dp))
+            BreakdownMetricRow("Total Minimum ROW Corridor", "${totalFt.toInt()} ft (${String.format("%.1f", totalM)} m)", highlight = true)
+        }
+    }
+
+    Spacer(modifier = Modifier.height(14.dp))
+
+    FieldReportActionBar(
+        reportTitle = "ROW Corridor Width (${v.toInt()} kV)",
+        reportBody = """
+            Line Voltage: ${v.toInt()} kV | Outer Phase Width: $base ft
+            Max Mid-Span Sag: $sag ft | Blowout Wind: $wind psf
+            Blowout per Side: ${String.format("%.1f", result.maxConductorBlowoutFt)} ft
+            Electrical Clearance per Side: ${String.format("%.1f", result.electricalClearanceBufferFt)} ft
+            Danger Tree Buffer per Side: ${result.vegetationDangerTreeBufferFt.toInt()} ft
+            Total Minimum ROW Width: ${totalFt.toInt()} ft (${String.format("%.1f", totalM)} m)
+            Half-ROW from Centerline: ±${String.format("%.1f", halfRowFt)} ft
+            Standard: ${result.nescRuleCitation}
+        """.trimIndent()
+    )
+}
+
+@Composable
+private fun BreakdownMetricRow(label: String, value: String, highlight: Boolean = false) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = if (highlight) FontWeight.Bold else FontWeight.Normal,
+            color = if (highlight) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 8.dp)
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodySmall,
+            fontFamily = EngineeringMonoFont,
+            fontWeight = if (highlight) FontWeight.Bold else FontWeight.SemiBold,
+            color = if (highlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+        )
+    }
 }
 
 @Composable
@@ -314,7 +402,8 @@ fun CoronaNoiseCalculator() {
 }
 
 @Composable
-fun NercMvcdCalculator() {
+fun NercMvcdCalculator(unitSystem: UnitSystem = UnitSystem.IMPERIAL) {
+    val isMetric = unitSystem == UnitSystem.METRIC
     var voltageStr by remember { mutableStateOf("230") } // kV
     var transientFactorStr by remember { mutableStateOf("2.4") }
     var altitudeStr by remember { mutableStateOf("1500") } // ft
@@ -340,11 +429,11 @@ fun NercMvcdCalculator() {
     Text(
         text = "NERC FAC-003-4 Minimum Vegetation Clearance (MVCD)",
         style = MaterialTheme.typography.titleMedium,
-        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+        fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary
     )
     Text(
-        text = "Calculates mandatory federal regulatory vegetation clearance to prevent conductor-to-tree flashover under switching surges per NERC FAC-003 Table 2 & Gallet equation.",
+        text = "Federal mandatory vegetation clearance to prevent conductor-to-tree flashover under switching surges per NERC FAC-003 Table 2 & Gallet equation.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -359,69 +448,86 @@ fun NercMvcdCalculator() {
         presetOptions = listOf("69 kV" to "69", "115 kV" to "115", "230 kV" to "230", "345 kV" to "345", "500 kV" to "500")
     )
 
-    Spacer(modifier = Modifier.height(8.dp))
+    Spacer(modifier = Modifier.height(10.dp))
 
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        EngineeringInputField(
-            label = "Transient Overvoltage Factor (T)",
-            value = transientFactorStr,
-            onValueChange = { transientFactorStr = it },
-            presetOptions = listOf("2.0" to "2.0", "2.4 (Std)" to "2.4", "3.0" to "3.0"),
-            modifier = Modifier.weight(1f)
-        )
-        EngineeringInputField(
-            label = "Elevation Above Sea Level",
-            value = altitudeStr,
-            onValueChange = { altitudeStr = it },
-            unit = "ft",
-            modifier = Modifier.weight(1f)
-        )
-    }
+    EngineeringInputField(
+        label = "Transient Overvoltage Factor (T)",
+        value = transientFactorStr,
+        onValueChange = { transientFactorStr = it },
+        unit = "p.u.",
+        presetOptions = listOf("2.0 (500kV)" to "2.0", "2.4 (230-345kV)" to "2.4", "3.0 (<=138kV)" to "3.0")
+    )
 
-    Spacer(modifier = Modifier.height(8.dp))
+    Spacer(modifier = Modifier.height(10.dp))
 
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        EngineeringInputField(
-            label = "Conductor Wind Sway Buffer",
-            value = windBufferStr,
-            onValueChange = { windBufferStr = it },
-            unit = "ft",
-            modifier = Modifier.weight(1f)
-        )
-        EngineeringInputField(
-            label = "Field Observed Tree Clearance",
-            value = observedDistanceStr,
-            onValueChange = { observedDistanceStr = it },
-            unit = "ft",
-            modifier = Modifier.weight(1f)
-        )
-    }
+    EngineeringInputField(
+        label = "Elevation Above Sea Level",
+        value = altitudeStr,
+        onValueChange = { altitudeStr = it },
+        unit = "ft",
+        presetOptions = listOf("Sea Level" to "0", "1,500 ft" to "1500", "5,280 ft" to "5280", "8,000 ft" to "8000")
+    )
+
+    Spacer(modifier = Modifier.height(10.dp))
+
+    EngineeringInputField(
+        label = "Conductor Wind Sway Buffer",
+        value = windBufferStr,
+        onValueChange = { windBufferStr = it },
+        unit = "ft",
+        presetOptions = listOf("2.0 ft" to "2.0", "3.0 ft" to "3.0", "5.0 ft" to "5.0")
+    )
+
+    Spacer(modifier = Modifier.height(10.dp))
+
+    EngineeringInputField(
+        label = "Field-Observed Tree Clearance (LiDAR / Survey)",
+        value = observedDistanceStr,
+        onValueChange = { observedDistanceStr = it },
+        unit = "ft"
+    )
 
     Spacer(modifier = Modifier.height(16.dp))
 
     val isCompliant = obsDist >= result.totalMvcdRequiredFt
+    val marginFt = obsDist - result.totalMvcdRequiredFt
 
     MetricResultBox(
         label = "Mandatory Total MVCD Required",
-        value = String.format("%.2f", result.totalMvcdRequiredFt),
-        unit = "ft (${String.format("%.2f", result.totalMvcdRequiredMeters)} m)",
+        value = if (isMetric) String.format("%.2f", result.totalMvcdRequiredMeters) else String.format("%.2f", result.totalMvcdRequiredFt),
+        unit = if (isMetric) "m" else "ft",
+        secondaryReadout = if (isMetric) "US: ${String.format("%.2f", result.totalMvcdRequiredFt)} ft • Margin: ${if (marginFt >= 0) "+" else ""}${String.format("%.2f", marginFt)} ft" else "SI: ${String.format("%.2f", result.totalMvcdRequiredMeters)} m • Margin: ${if (marginFt >= 0) "+" else ""}${String.format("%.2f", marginFt)} ft",
         statusText = result.complianceStatus,
         isPassed = isCompliant,
-        standardRef = result.nercStandardCitation
+        standardRef = "NERC FAC-003-4"
     )
 
-    Spacer(modifier = Modifier.height(8.dp))
+    Spacer(modifier = Modifier.height(10.dp))
 
-    MetricResultBox(
-        label = "Gallet Electrical Flashover Distance",
-        value = String.format("%.2f", result.electricalClearanceMvcdFt),
-        unit = "ft (Air Gap)",
-        statusText = "Altitude Factor A: ${String.format("%.2f", result.altitudeCorrectionFactorA)} | Wind Buffer: ${result.windSwayBufferFt} ft",
-        isPassed = true,
-        standardRef = "V_peak = 3400 / (1 + 8/D) · A"
-    )
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)),
+        border = CardDefaults.outlinedCardBorder()
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                text = "Gallet Air Gap & Compliance Breakdown",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            HorizontalDivider(modifier = Modifier.padding(vertical = 2.dp))
+            BreakdownMetricRow("Gallet Electrical Flashover Gap", "${String.format("%.2f", result.electricalClearanceMvcdFt)} ft")
+            BreakdownMetricRow("Altitude Correction Factor (A)", "${String.format("%.2f", result.altitudeCorrectionFactorA)}×")
+            BreakdownMetricRow("Wind Sway / Growth Buffer", "${String.format("%.2f", result.windSwayBufferFt)} ft")
+            BreakdownMetricRow("Observed Field Tree Distance", "${String.format("%.2f", obsDist)} ft")
+            HorizontalDivider(modifier = Modifier.padding(vertical = 2.dp))
+            BreakdownMetricRow("Compliance Margin", "${if (marginFt >= 0) "+" else ""}${String.format("%.2f", marginFt)} ft", highlight = true)
+        }
+    }
 
-    Spacer(modifier = Modifier.height(12.dp))
+    Spacer(modifier = Modifier.height(10.dp))
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -431,20 +537,36 @@ fun NercMvcdCalculator() {
             Text(
                 text = "NERC FAC-003 Regulatory Compliance Note:",
                 style = MaterialTheme.typography.labelMedium,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Under NERC Standard FAC-003-4, any sustained vegetation contact or encroachment within the MVCD triggers a reportable Category 1 (grow-in) or Category 2 (fall-in) event with severe federal enforcement penalties. Routine lidar inspections must be maintained.",
+                text = "Under NERC Standard FAC-003-4, sustained vegetation contact or encroachment inside MVCD is a reportable Category 1 (grow-in) or Category 2 (fall-in) reliability event. Maintain LiDAR inspection records.",
                 style = MaterialTheme.typography.bodySmall
             )
         }
     }
+
+    Spacer(modifier = Modifier.height(14.dp))
+
+    FieldReportActionBar(
+        reportTitle = "NERC FAC-003-4 MVCD Check (${kv.toInt()} kV)",
+        reportBody = """
+            Line Voltage: ${kv.toInt()} kV | Transient Factor T: $t p.u.
+            Elevation: ${alt.toInt()} ft (Factor A = ${String.format("%.2f", result.altitudeCorrectionFactorA)})
+            Gallet Air Gap: ${String.format("%.2f", result.electricalClearanceMvcdFt)} ft | Wind Buffer: $windBuf ft
+            Mandatory Total MVCD: ${String.format("%.2f", result.totalMvcdRequiredFt)} ft (${String.format("%.2f", result.totalMvcdRequiredMeters)} m)
+            Observed Tree Clearance: $obsDist ft (Margin: ${if (marginFt >= 0) "+" else ""}${String.format("%.2f", marginFt)} ft)
+            Status: ${result.complianceStatus}
+            Standard: ${result.nercStandardCitation}
+        """.trimIndent()
+    )
 }
 
 @Composable
-fun FaaObstructionCalculator() {
+fun FaaObstructionCalculator(unitSystem: UnitSystem = UnitSystem.IMPERIAL) {
+    val isMetric = unitSystem == UnitSystem.METRIC
     var structureHeightStr by remember { mutableStateOf("160") } // ft AGL
     var proximityStr by remember { mutableStateOf("15000") } // ft to runway
     var isInstrumentRunway by remember { mutableStateOf(true) }
@@ -468,108 +590,180 @@ fun FaaObstructionCalculator() {
     Text(
         text = "FAA Part 77 Tower Marking & Lighting Evaluator",
         style = MaterialTheme.typography.titleMedium,
-        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+        fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary
     )
     Text(
-        text = "Evaluates FAA Advisory Circular AC 70/7460-1M airspace hazards, aviation orange paint banding, catenary marker balls, and obstruction beacon requirements.",
+        text = "Evaluates FAA Advisory Circular AC 70/7460-1M airspace hazards, aviation orange/white paint banding, catenary marker balls, and obstruction beacons.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 
     Spacer(modifier = Modifier.height(14.dp))
 
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        EngineeringInputField(
-            label = "Structure Height (AGL)",
-            value = structureHeightStr,
-            onValueChange = { structureHeightStr = it },
-            unit = "ft",
-            presetOptions = listOf("120 ft" to "120", "180 ft" to "180", "220 ft (>200)" to "220"),
-            modifier = Modifier.weight(1f)
-        )
-        EngineeringInputField(
-            label = "Distance to Nearest Runway",
-            value = proximityStr,
-            onValueChange = { proximityStr = it },
-            unit = "ft",
-            presetOptions = listOf("8,000 ft" to "8000", "15,000 ft" to "15000", "25,000 ft" to "25000"),
-            modifier = Modifier.weight(1f)
-        )
-    }
+    EngineeringInputField(
+        label = "Structure Height Above Ground (AGL)",
+        value = structureHeightStr,
+        onValueChange = { structureHeightStr = it },
+        unit = "ft",
+        presetOptions = listOf("120 ft" to "120", "160 ft" to "160", "210 ft (>200)" to "210", "320 ft" to "320")
+    )
 
     Spacer(modifier = Modifier.height(10.dp))
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text("Airport Runway Type:", style = MaterialTheme.typography.bodyMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-            Text(
-                if (isInstrumentRunway) "Instrument Runway (>3,200 ft length): 100:1 imaginary slope" else "Visual / Short Runway (<= 3,200 ft): 50:1 imaginary slope",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Switch(
-            checked = isInstrumentRunway,
-            onCheckedChange = { isInstrumentRunway = it }
-        )
-    }
+    EngineeringInputField(
+        label = "Horizontal Distance to Nearest Runway",
+        value = proximityStr,
+        onValueChange = { proximityStr = it },
+        unit = "ft",
+        presetOptions = listOf("8,000 ft" to "8000", "15,000 ft" to "15000", "25,000 ft (>20k)" to "25000")
+    )
 
     Spacer(modifier = Modifier.height(10.dp))
 
-    Row(
+    EngineeringInputField(
+        label = "Crossing / Catenary Span Length",
+        value = spanLengthStr,
+        onValueChange = { spanLengthStr = it },
+        unit = "ft",
+        presetOptions = listOf("600 ft" to "600", "1,200 ft" to "1200", "2,000 ft" to "2000")
+    )
+
+    Spacer(modifier = Modifier.height(10.dp))
+
+    Card(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+        ),
+        border = CardDefaults.outlinedCardBorder()
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text("Navigable Waterway / River Crossing:", style = MaterialTheme.typography.bodyMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-            Text(
-                "Mandatory 36-inch spherical marker balls on shield wire/OPGW",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 12.dp)
+                ) {
+                    Text(
+                        text = if (isInstrumentRunway) "Instrument Runway (>3,200 ft)" else "Visual / Short Runway (≤3,200 ft)",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = if (isInstrumentRunway) "100:1 imaginary approach slope within 20,000 ft" else "50:1 imaginary approach slope within 10,000–20,000 ft",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(
+                    checked = isInstrumentRunway,
+                    onCheckedChange = { isInstrumentRunway = it }
+                )
+            }
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 12.dp)
+                ) {
+                    Text(
+                        text = "Navigable Waterway / Canyon Crossing",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = "Triggers mandatory 36\" aerial marker spheres on shield wire / OPGW",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(
+                    checked = isWaterCrossing,
+                    onCheckedChange = { isWaterCrossing = it }
+                )
+            }
         }
-        Switch(
-            checked = isWaterCrossing,
-            onCheckedChange = { isWaterCrossing = it }
-        )
     }
 
     Spacer(modifier = Modifier.height(16.dp))
 
+    val heightDisplay = if (isMetric) "${String.format("%.1f", UnitConverter.feetToMeters(h))} m" else "${h.toInt()} ft"
+    val slopeLimitDisplay = if (isMetric) "${String.format("%.1f", UnitConverter.feetToMeters(result.slopeLimitHeightFt))} m" else "${String.format("%.1f", result.slopeLimitHeightFt)} ft"
+
     MetricResultBox(
-        label = "FAA Airspace Hazard Assessment",
-        value = if (result.isObstructionTriggered) "FAA NOTICE REQUIRED" else "BELOW HAZARD THRESHOLD",
+        label = "FAA Form 7460-1 Airspace Notice",
+        value = if (result.isObstructionTriggered) "NOTICE REQUIRED" else "CLEAR",
         unit = "",
-        statusText = if (result.isObstructionTriggered) "Obstruction triggered: Structure (${h} ft) penetrates FAA Part 77 slope limit (${String.format("%.1f", result.slopeLimitHeightFt)} ft) or exceeds 200 ft AGL." else "Safe: Structure height is below slope surface (${String.format("%.1f", result.slopeLimitHeightFt)} ft) and under 200 ft AGL.",
+        secondaryReadout = "Structure: $heightDisplay AGL • Slope Limit (${result.runwaySlopeRatio.toInt()}:1): $slopeLimitDisplay",
+        statusText = if (result.isObstructionTriggered) {
+            "File FAA Form 7460-1: Structure penetrates Part 77 imaginary slope ($slopeLimitDisplay) or meets/exceeds 200 ft AGL."
+        } else {
+            "Below 200 ft AGL threshold and clear of ${result.runwaySlopeRatio.toInt()}:1 runway imaginary surface."
+        },
         isPassed = !result.isObstructionTriggered,
-        standardRef = result.faaCitation
+        standardRef = "14 CFR Part 77.9"
     )
 
     Spacer(modifier = Modifier.height(8.dp))
 
     MetricResultBox(
         label = "Aviation Marking & Paint Bands",
-        value = if (result.requiresAviationMarkingPaint) "${result.paintBandsCount} Alternating Bands" else "Standard Galvanized",
-        unit = if (result.requiresAviationMarkingPaint) "(${String.format("%.1f", result.bandHeightFt)} ft per band)" else "(No paint needed)",
-        statusText = if (result.requiresAviationMarkingPaint) "Requires 7 alternating aviation orange and white equal-width bands per AC 70/7460-1M Chap 3." else "Standard non-painted lattice tower or weathered pole permissible.",
+        value = if (result.requiresAviationMarkingPaint) "${result.paintBandsCount} Bands" else "Galvanized",
+        unit = if (result.requiresAviationMarkingPaint) "${String.format("%.1f", result.bandHeightFt)} ft/band" else "No Paint",
+        statusText = if (result.requiresAviationMarkingPaint) {
+            "Apply 7 equal alternating Aviation Orange & White bands per AC 70/7460-1M Chapter 3."
+        } else {
+            "Standard galvanized lattice or weathered steel pole permitted without aviation paint."
+        },
         isPassed = true,
-        standardRef = "AC 70/7460-1M Chapter 3"
+        standardRef = "AC 70/7460-1M Ch. 3"
     )
 
     Spacer(modifier = Modifier.height(8.dp))
 
+    val ballCount = if (result.requiresCatenaryMarkerBalls && result.markerBallSpacingFt > 0) {
+        maxOf(1, (span / result.markerBallSpacingFt).toInt() - 1)
+    } else 0
+
     MetricResultBox(
-        label = "Catenary Marker Balls & Lighting",
-        value = if (result.requiresCatenaryMarkerBalls) "36\" Marker Balls Required" else "No Catenary Balls",
-        unit = if (result.requiresCatenaryMarkerBalls) "@ ${result.markerBallSpacingFt.toInt()} ft spacing" else "",
-        statusText = "Lighting: ${result.lightingSpecification}",
+        label = "Catenary Marker Spheres & Lighting",
+        value = if (result.requiresCatenaryMarkerBalls) "36\" Spheres" else "Not Required",
+        unit = if (result.requiresCatenaryMarkerBalls) "~$ballCount balls @ ${result.markerBallSpacingFt.toInt()} ft" else "",
+        secondaryReadout = "Lighting Spec: ${result.lightingSpecification}",
+        statusText = if (result.requiresCatenaryMarkerBalls) {
+            "Install alternating Aviation Orange, White & Yellow 36\" spheres on highest wire (OHGW/OPGW)."
+        } else {
+            "No catenary marker spheres triggered for this span geometry."
+        },
         isPassed = true,
-        standardRef = "AC 70/7460-1M Chapter 12"
+        standardRef = "AC 70/7460-1M Ch. 12"
+    )
+
+    Spacer(modifier = Modifier.height(14.dp))
+
+    FieldReportActionBar(
+        reportTitle = "FAA Part 77 Obstruction Evaluation (${h.toInt()} ft AGL)",
+        reportBody = """
+            Structure Height: ${h.toInt()} ft AGL | Runway Distance: ${dist.toInt()} ft (${result.runwaySlopeRatio.toInt()}:1 slope)
+            Span Length: ${span.toInt()} ft | Water/Canyon Crossing: ${if (isWaterCrossing) "Yes" else "No"}
+            FAA Notice 7460-1 Triggered: ${if (result.isObstructionTriggered) "YES (Slope Limit ${String.format("%.1f", result.slopeLimitHeightFt)} ft)" else "NO"}
+            Paint Marking: ${if (result.requiresAviationMarkingPaint) "${result.paintBandsCount} Orange/White bands (${String.format("%.1f", result.bandHeightFt)} ft each)" else "None required"}
+            Catenary Spheres: ${if (result.requiresCatenaryMarkerBalls) "36\" spheres (~$ballCount balls @ ${result.markerBallSpacingFt.toInt()} ft)" else "None required"}
+            Lighting: ${result.lightingSpecification}
+            Standard: ${result.faaCitation}
+        """.trimIndent()
     )
 }

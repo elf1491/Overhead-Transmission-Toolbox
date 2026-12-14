@@ -45,7 +45,8 @@ fun FlashcardStudyScreen(
         "Inspection and Assessment",
         "Lightning and Grounding",
         "Conductor and Hardware",
-        "Right-of-Way and Environment"
+        "Right-of-Way and Environment",
+        "Construction and Stringing"
     )
 
     BackHandler { onNavigateBack() }
@@ -625,14 +626,25 @@ fun QuizAssessmentView(
     category: String,
     modifier: Modifier = Modifier
 ) {
-    val questions = remember(category) { FlashcardRepository.questionsForCategory(category) }
-    var currentQIndex by remember(category) { mutableStateOf(0) }
-    var selectedOptionIndex by remember { mutableStateOf<Int?>(null) }
-    var isSubmitted by remember { mutableStateOf(false) }
+    var quizAttemptSeed by remember(category) { mutableStateOf(0) }
+    var fullBankMode by remember(category) { mutableStateOf(false) }
 
-    var score by remember(category) { mutableStateOf(0) }
-    var answeredCount by remember(category) { mutableStateOf(0) }
-    var isQuizCompleted by remember(category) { mutableStateOf(false) }
+    val totalPoolSize = remember(category) { FlashcardRepository.questionsForCategory(category).size }
+    val questions = remember(category, quizAttemptSeed, fullBankMode) {
+        val count = if (fullBankMode) Int.MAX_VALUE else 10
+        FlashcardRepository.buildRandomizedExam(
+            category = category,
+            maxQuestions = count,
+            random = kotlin.random.Random(System.nanoTime() + quizAttemptSeed * 7919L)
+        )
+    }
+    var currentQIndex by remember(category, quizAttemptSeed, fullBankMode) { mutableStateOf(0) }
+    var selectedOptionIndex by remember(category, quizAttemptSeed, fullBankMode) { mutableStateOf<Int?>(null) }
+    var isSubmitted by remember(category, quizAttemptSeed, fullBankMode) { mutableStateOf(false) }
+
+    var score by remember(category, quizAttemptSeed, fullBankMode) { mutableStateOf(0) }
+    var answeredCount by remember(category, quizAttemptSeed, fullBankMode) { mutableStateOf(0) }
+    var isQuizCompleted by remember(category, quizAttemptSeed, fullBankMode) { mutableStateOf(false) }
 
     if (questions.isEmpty()) {
         Box(modifier = modifier, contentAlignment = Alignment.Center) {
@@ -716,19 +728,16 @@ fun QuizAssessmentView(
 
                     Button(
                         onClick = {
-                            currentQIndex = 0
-                            selectedOptionIndex = null
-                            isSubmitted = false
-                            score = 0
-                            answeredCount = 0
-                            isQuizCompleted = false
+                            quizAttemptSeed++
                         },
                         shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("quiz_new_random_exam_btn")
                     ) {
-                        Icon(Icons.Default.Refresh, contentDescription = null)
+                        Icon(Icons.Default.Shuffle, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Retake Quiz")
+                        Text("New Randomized Exam")
                     }
                 }
             }
@@ -744,7 +753,7 @@ fun QuizAssessmentView(
             .padding(16.dp),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        // Quiz Progress
+        // Quiz Progress & Randomization Controls
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -757,15 +766,51 @@ fun QuizAssessmentView(
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
-                Text(
-                    text = "Score: $score / $answeredCount",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.secondary
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Score: $score / $answeredCount",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.secondary
+                    )
+                    IconButton(
+                        onClick = { quizAttemptSeed++ },
+                        modifier = Modifier
+                            .size(32.dp)
+                            .testTag("quiz_reshuffle_btn")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Shuffle,
+                            contentDescription = "Draw new randomized exam",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
             }
 
-            Spacer(modifier = Modifier.height(6.dp))
+            if (totalPoolSize > 10) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(vertical = 4.dp)
+                ) {
+                    FilterChip(
+                        selected = !fullBankMode,
+                        onClick = { fullBankMode = false },
+                        label = { Text("10-Q Random Draw", fontSize = 12.sp) }
+                    )
+                    FilterChip(
+                        selected = fullBankMode,
+                        onClick = { fullBankMode = true },
+                        label = { Text("Full Bank ($totalPoolSize Q)", fontSize = 12.sp) }
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
 
             LinearProgressIndicator(
                 progress = { (currentQIndex + 1).toFloat() / questions.size.toFloat() },

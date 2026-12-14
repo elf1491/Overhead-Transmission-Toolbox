@@ -349,4 +349,136 @@ class ExampleUnitTest {
         )
         assertTrue("Wide phase spacing double-loop should pass clearance", safe.clearancePassed)
     }
+
+    @Test
+    fun testExpandedConductorDatabaseCoverage() {
+        assertTrue("Conductor DB should have at least 60 entries", STANDARD_CONDUCTORS.size >= 60)
+        val expectedFamilies = listOf("ACSR", "ACSR/TW", "ACSS", "AAAC", "AAC", "ACCC", "ACCR", "OHGW", "OPGW")
+        expectedFamilies.forEach { family ->
+            val count = STANDARD_CONDUCTORS.count { it.type == family }
+            assertTrue("Conductor family $family should have at least 1 entry (found $count)", count >= 1)
+        }
+        STANDARD_CONDUCTORS.forEach { c ->
+            assertTrue("Diameter positive for ${c.codeWord}", c.diameterInches > 0.2)
+            assertTrue("Weight positive for ${c.codeWord}", c.weightLbPerFt > 0.1)
+            assertTrue("RBS positive for ${c.codeWord}", c.ratedBreakingStrengthLbf > 1000.0)
+            assertTrue("Max temp >= 75C for ${c.codeWord}", c.maxOperatingTempC >= 75)
+        }
+    }
+
+    @Test
+    fun testExpandedGlossaryAndCategoryNormalization() {
+        assertTrue("Glossary should contain at least 70 terms", GlossaryRepository.allTerms.size >= 70)
+        val constructionTerms = GlossaryRepository.termsForCategory("Construction & Stringing")
+        assertTrue("Should normalize '&' to 'and' and return Construction terms", constructionTerms.size >= 5)
+        val rowAmpersand = GlossaryRepository.termsForCategory("Right-of-Way & Environment")
+        val rowAnd = GlossaryRepository.termsForCategory("Right-of-Way and Environment")
+        assertEquals("Ampersand and 'and' category queries must match", rowAnd.size, rowAmpersand.size)
+        assertTrue("ROW category should have terms", rowAnd.isNotEmpty())
+    }
+
+    @Test
+    fun testRandomizedExamQuizBankAndOptionShuffling() {
+        assertTrue("Quiz bank should contain at least 30 questions", FlashcardRepository.quizQuestions.size >= 30)
+        val rng = kotlin.random.Random(42)
+        val fullExam = FlashcardRepository.buildRandomizedExam(category = "All", maxQuestions = 30, random = rng)
+        assertEquals(30, fullExam.size)
+
+        // Verify correct answer text is preserved for every shuffled question
+        val originalById = FlashcardRepository.quizQuestions.associateBy { it.id }
+        fullExam.forEach { shuffled ->
+            val orig = originalById.getValue(shuffled.id)
+            assertEquals(
+                "Shuffled correct option text must match original for ${shuffled.id}",
+                orig.options[orig.correctIndex],
+                shuffled.options[shuffled.correctIndex]
+            )
+        }
+
+        // Verify correctIndex is distributed across A, B, C, D (not always 0)
+        val distinctCorrectIndices = fullExam.map { it.correctIndex }.toSet()
+        assertTrue("Correct answers should span at least 3 distinct letters (found $distinctCorrectIndices)", distinctCorrectIndices.size >= 3)
+
+        // Verify 10-question random draws differ across seeds
+        val draw1 = FlashcardRepository.buildRandomizedExam(maxQuestions = 10, random = kotlin.random.Random(1)).map { it.id }
+        val draw2 = FlashcardRepository.buildRandomizedExam(maxQuestions = 10, random = kotlin.random.Random(99)).map { it.id }
+        assertEquals(10, draw1.size)
+        assertNotEquals("Different exam draws should not return identical question sequences", draw1, draw2)
+    }
+
+    @Test
+    fun testConstructionEngineCalculations() {
+        val block = ConstructionEngine.calculateStringingBlockLoad(
+            conductorDiameterInches = 1.108,
+            conductorWeightLbPerFt = 1.094,
+            stringingTensionLbf = 6000.0,
+            lineDeflectionAngleDeg = 20.0,
+            verticalBreakoverDeg = 10.0,
+            weightSpanFt = 800.0,
+            blockSwlLbf = 15000.0,
+            isEndOrHeavyAngleBlock = true
+        )
+        assertEquals(22.16, block.minSheaveRootDiameterInches, 0.05)
+        assertTrue("Resultant block load should be positive", block.resultantBlockLoadLbf > 2000.0)
+        assertTrue("Factored load should be 1.5x resultant", block.factoredBlockLoadLbf > block.resultantBlockLoadLbf)
+        assertTrue("15 kip SWL should be adequate for moderate 20-deg pull", block.isSwlAdequate)
+
+        val uplift = ConstructionEngine.calculateStringingBlockLoad(
+            conductorWeightLbPerFt = 0.5,
+            stringingTensionLbf = 8000.0,
+            verticalBreakoverDeg = -20.0,
+            weightSpanFt = 200.0
+        )
+        assertTrue("Strong negative breakover should trigger uplift warning", uplift.isUpliftWarning)
+
+        val guy = ConstructionEngine.calculateGuyAnchor(
+            horizontalLoadLbf = 12000.0,
+            attachmentHeightFt = 50.0,
+            anchorLeadFt = 40.0,
+            overloadFactor = 1.65,
+            numberOfGuys = 1
+        )
+        assertTrue("Guy angle should be between 45 and 55 deg", guy.guyAngleFromHorizontalDeg in 45.0..55.0)
+        assertTrue("Pole axial thrust should be positive", guy.poleAxialCompressionLbf > 10000.0)
+        assertTrue("Design with reasonable lead should pass", guy.isDesignPassed)
+
+        val pierClay = ConstructionEngine.calculateDrilledPier(
+            soilType = PierSoilType.COHESIVE_CLAY,
+            shaftDiameterFt = 5.0,
+            embedmentDepthFt = 20.0,
+            appliedMomentFtKips = 600.0,
+            appliedShearKips = 20.0,
+            clayUndrainedShearPsf = 2000.0
+        )
+        assertTrue("Deep 5 ft pier in stiff clay should have positive shear capacity", pierClay.ultimateLateralShearKips > 20.0)
+
+        val pierSand = ConstructionEngine.calculateDrilledPier(
+            soilType = PierSoilType.GRANULAR_SAND,
+            shaftDiameterFt = 5.0,
+            embedmentDepthFt = 20.0,
+            appliedMomentFtKips = 600.0,
+            appliedShearKips = 20.0,
+            sandFrictionAngleDeg = 35.0,
+            soilUnitWeightPcf = 120.0
+        )
+        assertTrue("Deep 5 ft pier in dense sand should pass Broms SF >= 2.0", pierSand.isDesignAdequate)
+    }
+
+    @Test
+    fun testRowWidthRespondsToWindPressure() {
+        val calm = RowEnvironmentalEngine.calculateRowWidth(
+            lineVoltageKv = 230.0,
+            structureFootprintWidthFt = 25.0,
+            conductorSagFt = 22.0,
+            windPressurePsf = 2.0
+        )
+        val highWind = RowEnvironmentalEngine.calculateRowWidth(
+            lineVoltageKv = 230.0,
+            structureFootprintWidthFt = 25.0,
+            conductorSagFt = 22.0,
+            windPressurePsf = 12.0
+        )
+        assertTrue("Higher wind pressure must increase conductor blowout", highWind.maxConductorBlowoutFt > calm.maxConductorBlowoutFt + 4.0)
+        assertTrue("Higher wind pressure must increase total recommended ROW width", highWind.totalRecommendedRowWidthFt > calm.totalRecommendedRowWidthFt)
+    }
 }

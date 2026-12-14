@@ -33,7 +33,7 @@ fun ConductorHardwareScreen(
 
     ToolScreenScaffold(
         title = "Conductor & Hardware",
-        subtitle = "21 Conductors, Line Impedance / SIL, Dampers & Insulators",
+        subtitle = "${STANDARD_CONDUCTORS.size} Conductors, Line Impedance / SIL, Dampers & Insulators",
         unitSystem = unitSystem,
         onToggleUnitSystem = onToggleUnitSystem,
         onNavigateBack = onNavigateBack,
@@ -98,7 +98,7 @@ fun ConductorDatabaseView() {
         color = MaterialTheme.colorScheme.primary
     )
     Text(
-        text = "ASTM B232 / B856 physical and electrical parameters for ACSR, ACSS, AAAC, EHS & OPGW.",
+        text = "ASTM B232 / B779 / B856 / B399 / B987 specs across ACSR, ACSR/TW, ACSS, AAAC, AAC, ACCC, ACCR, OHGW & OPGW.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -109,7 +109,7 @@ fun ConductorDatabaseView() {
         value = searchQuery,
         onValueChange = { searchQuery = it },
         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-        placeholder = { Text("Search code word or kcmil (Drake, Lapwing, Chukar, OPGW)...") },
+        placeholder = { Text("Search code word, type, or kcmil (Drake, Suwannee, ACCC, OPGW)...") },
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
         shape = RoundedCornerShape(10.dp)
@@ -117,14 +117,14 @@ fun ConductorDatabaseView() {
 
     Spacer(modifier = Modifier.height(8.dp))
 
-    // Conductor Type Filters
+    // Conductor Type Filters (all 9 conductor families)
     Row(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
     ) {
-        listOf("All", "ACSR", "ACSS", "AAAC", "OHGW", "OPGW").forEach { type ->
+        CONDUCTOR_TYPES.forEach { type ->
             FilterChip(
                 selected = selectedTypeFilter == type,
                 onClick = { selectedTypeFilter = type },
@@ -180,16 +180,20 @@ fun ConductorDatabaseView() {
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 8.dp)
+                ) {
                     Text(
                         text = "${selectedConductor.codeWord} (${selectedConductor.type})",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "${selectedConductor.sizeKcmil} kcmil • Stranding ${selectedConductor.strandingAlSt}",
-                        style = MaterialTheme.typography.bodyMedium,
+                        text = "${if (selectedConductor.sizeKcmil > 0) "${selectedConductor.sizeKcmil} kcmil • " else ""}Stranding ${selectedConductor.strandingAlSt} • Max ${selectedConductor.maxOperatingTempC}°C",
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -255,10 +259,11 @@ fun ConductorDatabaseView() {
 
 @Composable
 fun AeolianVibrationCalculator() {
-    var diamStr by remember { mutableStateOf("28.14") } // mm (Drake)
-    var weightStr by remember { mutableStateOf("1.628") } // kg/m
-    var everydayTensionStr by remember { mutableStateOf("28.0") } // kN (~20% RTS)
-    var rbsKnStr by remember { mutableStateOf("140.1") } // kN (Drake RTS)
+    var selectedConductor by remember { mutableStateOf(STANDARD_CONDUCTORS[1]) } // Drake
+    var diamStr by remember { mutableStateOf(String.format("%.2f", STANDARD_CONDUCTORS[1].diameterMm)) }
+    var weightStr by remember { mutableStateOf(String.format("%.3f", STANDARD_CONDUCTORS[1].weightKgPerM)) }
+    var everydayTensionStr by remember { mutableStateOf(String.format("%.1f", STANDARD_CONDUCTORS[1].rbsKn * 0.20)) }
+    var rbsKnStr by remember { mutableStateOf(String.format("%.1f", STANDARD_CONDUCTORS[1].rbsKn)) }
     var windSpeedStr by remember { mutableStateOf("3.5") } // m/s
 
     val diam = diamStr.toDoubleOrNull() ?: 28.14
@@ -274,7 +279,7 @@ fun AeolianVibrationCalculator() {
     Text(
         text = "Aeolian Vibration & Stockbridge Damper Positioning",
         style = MaterialTheme.typography.titleMedium,
-        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+        fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary
     )
     Text(
@@ -284,6 +289,20 @@ fun AeolianVibrationCalculator() {
     )
 
     Spacer(modifier = Modifier.height(14.dp))
+
+    ConductorQuickPicker(
+        selectedConductor = selectedConductor,
+        onConductorSelected = { cond ->
+            selectedConductor = cond
+            diamStr = String.format("%.2f", cond.diameterMm)
+            weightStr = String.format("%.3f", cond.weightKgPerM)
+            rbsKnStr = String.format("%.1f", cond.rbsKn)
+            everydayTensionStr = String.format("%.1f", cond.rbsKn * 0.20)
+        },
+        label = "Conductor / Shield Wire Selection"
+    )
+
+    Spacer(modifier = Modifier.height(10.dp))
 
     EngineeringInputField(
         label = "Conductor Diameter",
@@ -299,7 +318,11 @@ fun AeolianVibrationCalculator() {
         value = everydayTensionStr,
         onValueChange = { everydayTensionStr = it },
         unit = "kN",
-        presetOptions = listOf("16% RTS (22.4 kN)" to "22.4", "20% RTS (28.0 kN)" to "28.0", "24% RTS (33.6 kN)" to "33.6")
+        presetOptions = listOf(
+            "16% RTS" to String.format("%.1f", rbs * 0.16),
+            "20% RTS" to String.format("%.1f", rbs * 0.20),
+            "24% RTS" to String.format("%.1f", rbs * 0.24)
+        )
     )
 
     Spacer(modifier = Modifier.height(8.dp))
@@ -472,19 +495,12 @@ fun LineImpedanceSilCalculator() {
 
     Spacer(modifier = Modifier.height(12.dp))
 
-    Text("Phase Conductor:", style = MaterialTheme.typography.labelMedium)
-    LazyRow(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier.padding(vertical = 4.dp)
-    ) {
-        items(STANDARD_CONDUCTORS.filter { it.sizeKcmil > 0 }, key = { "sil_${it.codeWord}" }) { cond ->
-            FilterChip(
-                selected = selectedConductor.codeWord == cond.codeWord,
-                onClick = { selectedConductor = cond },
-                label = { Text(cond.codeWord) }
-            )
-        }
-    }
+    ConductorQuickPicker(
+        selectedConductor = selectedConductor,
+        onConductorSelected = { selectedConductor = it },
+        label = "Phase Conductor",
+        includeGroundWires = false
+    )
 
     Spacer(modifier = Modifier.height(8.dp))
 
