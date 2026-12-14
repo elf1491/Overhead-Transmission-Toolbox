@@ -16,72 +16,57 @@ import com.example.ui.components.*
 fun LightningGroundingScreen(
     onNavigateBack: () -> Unit,
     activeToolId: String = "footing_resistance",
+    unitSystem: UnitSystem = UnitSystem.IMPERIAL,
+    onToggleUnitSystem: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var selectedTool by remember { mutableStateOf(activeToolId) }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState())
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onNavigateBack) {
-                Icon(Icons.Default.ArrowBack, contentDescription = "Back to toolbox")
+    ToolScreenScaffold(
+        title = "Lightning & Grounding",
+        subtitle = "IEEE Std 80 • IEEE Std 1243 • Wenner 4-Pin",
+        unitSystem = unitSystem,
+        onToggleUnitSystem = onToggleUnitSystem,
+        onNavigateBack = onNavigateBack,
+        modifier = modifier,
+        tabsContent = {
+            ScrollableTabRow(
+                selectedTabIndex = when (selectedTool) {
+                    "footing_resistance" -> 0
+                    "shielding_angle" -> 1
+                    "backflashover" -> 2
+                    "wenner_test" -> 3
+                    else -> 0
+                },
+                edgePadding = 12.dp
+            ) {
+                Tab(
+                    selected = selectedTool == "footing_resistance",
+                    onClick = { selectedTool = "footing_resistance" },
+                    text = { Text("Footing Grounding") },
+                    icon = { Icon(Icons.Default.Bolt, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
+                Tab(
+                    selected = selectedTool == "shielding_angle",
+                    onClick = { selectedTool = "shielding_angle" },
+                    text = { Text("Shielding Angle") },
+                    icon = { Icon(Icons.Default.Umbrella, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
+                Tab(
+                    selected = selectedTool == "backflashover",
+                    onClick = { selectedTool = "backflashover" },
+                    text = { Text("Backflashover Rate") },
+                    icon = { Icon(Icons.Default.FlashOn, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
+                Tab(
+                    selected = selectedTool == "wenner_test",
+                    onClick = { selectedTool = "wenner_test" },
+                    text = { Text("Wenner 4-Pin Test") },
+                    icon = { Icon(Icons.Default.Sensors, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
             }
-            Text(
-                text = "Lightning & Grounding",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
-            )
-            Spacer(modifier = Modifier.width(48.dp))
         }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        ScrollableTabRow(
-            selectedTabIndex = when (selectedTool) {
-                "footing_resistance" -> 0
-                "shielding_angle" -> 1
-                "backflashover" -> 2
-                "wenner_test" -> 3
-                else -> 0
-            },
-            edgePadding = 0.dp
-        ) {
-            Tab(
-                selected = selectedTool == "footing_resistance",
-                onClick = { selectedTool = "footing_resistance" },
-                text = { Text("Footing Grounding") },
-                icon = { Icon(Icons.Default.Bolt, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-            Tab(
-                selected = selectedTool == "shielding_angle",
-                onClick = { selectedTool = "shielding_angle" },
-                text = { Text("Shielding Angle") },
-                icon = { Icon(Icons.Default.Umbrella, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-            Tab(
-                selected = selectedTool == "backflashover",
-                onClick = { selectedTool = "backflashover" },
-                text = { Text("Backflashover Rate") },
-                icon = { Icon(Icons.Default.FlashOn, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-            Tab(
-                selected = selectedTool == "wenner_test",
-                onClick = { selectedTool = "wenner_test" },
-                text = { Text("Wenner 4-Pin Test") },
-                icon = { Icon(Icons.Default.Sensors, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
+    ) {
         when (selectedTool) {
             "footing_resistance" -> FootingResistanceCalculator()
             "shielding_angle" -> ShieldingAngleCalculator()

@@ -13,78 +13,74 @@ import com.example.model.*
 import com.example.ui.components.*
 import kotlin.math.*
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.text.font.FontWeight
+
 @Composable
 fun InspectionScreen(
     onNavigateBack: () -> Unit,
     activeToolId: String = "defect_matrix",
+    unitSystem: UnitSystem = UnitSystem.IMPERIAL,
+    onToggleUnitSystem: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var selectedTool by remember { mutableStateOf(activeToolId) }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState())
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onNavigateBack) {
-                Icon(Icons.Default.ArrowBack, contentDescription = "Back to toolbox")
+    ToolScreenScaffold(
+        title = "Inspection & Assessment",
+        subtitle = "DSI Matrix, Galloping Ellipse, Wood Pole, ASCE 10 & OSHA MAD",
+        unitSystem = unitSystem,
+        onToggleUnitSystem = onToggleUnitSystem,
+        onNavigateBack = onNavigateBack,
+        modifier = modifier,
+        tabsContent = {
+            ScrollableTabRow(
+                selectedTabIndex = when (selectedTool) {
+                    "defect_matrix" -> 0
+                    "galloping" -> 1
+                    "wood_pole" -> 2
+                    "lattice_buckling" -> 3
+                    "osha_mad" -> 4
+                    else -> 0
+                },
+                edgePadding = 12.dp
+            ) {
+                Tab(
+                    selected = selectedTool == "defect_matrix",
+                    onClick = { selectedTool = "defect_matrix" },
+                    text = { Text("Defect Matrix") },
+                    icon = { Icon(Icons.Default.AssignmentLate, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
+                Tab(
+                    selected = selectedTool == "galloping",
+                    onClick = { selectedTool = "galloping" },
+                    text = { Text("Galloping Ellipse") },
+                    icon = { Icon(Icons.Default.SyncAlt, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
+                Tab(
+                    selected = selectedTool == "wood_pole",
+                    onClick = { selectedTool = "wood_pole" },
+                    text = { Text("Wood Pole Shell") },
+                    icon = { Icon(Icons.Default.Park, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
+                Tab(
+                    selected = selectedTool == "lattice_buckling",
+                    onClick = { selectedTool = "lattice_buckling" },
+                    text = { Text("Lattice Buckling") },
+                    icon = { Icon(Icons.Default.Architecture, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
+                Tab(
+                    selected = selectedTool == "osha_mad",
+                    onClick = { selectedTool = "osha_mad" },
+                    text = { Text("OSHA MAD") },
+                    icon = { Icon(Icons.Default.Security, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
             }
-            Text(
-                text = "Inspection & Assessment",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
-            )
-            Spacer(modifier = Modifier.width(48.dp))
         }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        ScrollableTabRow(
-            selectedTabIndex = when (selectedTool) {
-                "defect_matrix" -> 0
-                "wood_pole" -> 1
-                "lattice_buckling" -> 2
-                "osha_mad" -> 3
-                else -> 0
-            },
-            edgePadding = 0.dp
-        ) {
-            Tab(
-                selected = selectedTool == "defect_matrix",
-                onClick = { selectedTool = "defect_matrix" },
-                text = { Text("Defect Priority Matrix") },
-                icon = { Icon(Icons.Default.AssignmentLate, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-            Tab(
-                selected = selectedTool == "wood_pole",
-                onClick = { selectedTool = "wood_pole" },
-                text = { Text("Wood Pole Shell") },
-                icon = { Icon(Icons.Default.Park, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-            Tab(
-                selected = selectedTool == "lattice_buckling",
-                onClick = { selectedTool = "lattice_buckling" },
-                text = { Text("Lattice Member Buckling") },
-                icon = { Icon(Icons.Default.Architecture, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-            Tab(
-                selected = selectedTool == "osha_mad",
-                onClick = { selectedTool = "osha_mad" },
-                text = { Text("OSHA MAD Live-Line") },
-                icon = { Icon(Icons.Default.Security, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
+    ) {
         when (selectedTool) {
             "defect_matrix" -> DefectMatrixCalculator()
+            "galloping" -> GallopingEllipseCalculator(unitSystem = unitSystem)
             "wood_pole" -> WoodPoleStrengthCalculator()
             "lattice_buckling" -> LatticeBucklingCalculator()
             "osha_mad" -> OshaMadCalculator()
@@ -175,7 +171,12 @@ fun DefectMatrixCalculator() {
     Spacer(modifier = Modifier.height(10.dp))
 
     Text("Steel Corrosion Grade (0 = Bright Zinc, 4 = Flaking Laminar Rust):", style = MaterialTheme.typography.labelMedium)
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+    ) {
         (0..4).forEach { gr ->
             FilterChip(
                 selected = corrosionGrade == gr,
@@ -247,12 +248,27 @@ fun DefectMatrixCalculator() {
             Spacer(modifier = Modifier.height(6.dp))
             result.recommendedActions.forEach { action ->
                 Row(modifier = Modifier.padding(vertical = 3.dp)) {
-                    Text("• ", color = MaterialTheme.colorScheme.primary, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    Text("• ", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                     Text(action, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
     }
+
+    Spacer(modifier = Modifier.height(14.dp))
+
+    FieldReportActionBar(
+        reportTitle = "Transmission Defect Assessment (${result.priority.code} - $structureType)",
+        reportBody = """
+            Structure Type: $structureType
+            Defect Priority: ${result.priority.code} — ${result.priority.label} (${result.priority.timeframe})
+            DSI Score: ${result.score}/100 | Est. Safety Factor: ${String.format("%.2f", result.safetyFactorEstimate)}
+            Foundation Level: $foundationDefect | Bent Member: $memberBent | Corrosion Grade: $corrosionGrade | Broken Bells: $insulatorBrokenCount
+            NESC Compliance Flag: ${if (result.nescViolationPotential) "Potential Rule 260/261 Violation" else "Within Baseline Margins"}
+            Recommended Actions:
+            ${result.recommendedActions.joinToString("\n") { "- $it" }}
+        """.trimIndent()
+    )
 }
 
 @Composable
@@ -545,4 +561,150 @@ fun OshaMadCalculator() {
             )
         }
     }
+}
+
+@Composable
+fun GallopingEllipseCalculator(unitSystem: UnitSystem = UnitSystem.IMPERIAL) {
+    val isMetric = unitSystem == UnitSystem.METRIC
+    var icedSagStr by remember { mutableStateOf("18.0") }
+    var vertSpacingStr by remember { mutableStateOf("16.0") }
+    var horizOffsetStr by remember { mutableStateOf("4.0") }
+    var voltageStr by remember { mutableStateOf("230") }
+    var isSingleLoop by remember { mutableStateOf(false) }
+
+    val icedSag = icedSagStr.toDoubleOrNull() ?: 18.0
+    val vertSpacing = vertSpacingStr.toDoubleOrNull() ?: 16.0
+    val horizOffset = horizOffsetStr.toDoubleOrNull() ?: 4.0
+    val voltage = voltageStr.toDoubleOrNull() ?: 230.0
+
+    val result = remember(icedSag, vertSpacing, horizOffset, voltage, isSingleLoop) {
+        InspectionEngine.calculateGallopingEllipse(
+            icedSagFt = icedSag,
+            verticalPhaseSpacingFt = vertSpacing,
+            horizontalPhaseOffsetFt = horizOffset,
+            systemVoltageKv = voltage,
+            isSingleLoop = isSingleLoop
+        )
+    }
+
+    Text(
+        text = "Conductor Galloping Ellipse & Phase Clash Check",
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary
+    )
+    Text(
+        text = "EPRI Orange Book / CIGRE TB 322 Davison galloping envelope clearance between vertically stacked or offset phases.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+
+    Spacer(modifier = Modifier.height(12.dp))
+
+    GallopingEllipseCanvas(
+        majorAxisFt = result.majorAxisFt,
+        minorAxisFt = result.minorAxisFt,
+        verticalSpacingFt = vertSpacing,
+        horizontalOffsetFt = horizOffset,
+        minAirGapFt = result.minimumAirGapFt,
+        passed = result.clearancePassed,
+        unitSystem = unitSystem
+    )
+
+    Spacer(modifier = Modifier.height(14.dp))
+
+    Text("Galloping Harmonic Mode:", style = MaterialTheme.typography.labelMedium)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(
+            selected = !isSingleLoop,
+            onClick = { isSingleLoop = false },
+            label = { Text("Double-Loop (Spans > 600 ft)") }
+        )
+        FilterChip(
+            selected = isSingleLoop,
+            onClick = { isSingleLoop = true },
+            label = { Text("Single-Loop (Short Spans)") }
+        )
+    }
+
+    Spacer(modifier = Modifier.height(10.dp))
+
+    EngineeringInputField(
+        label = "Final Iced Conductor Sag (32°F, 0.5\" Ice)",
+        value = icedSagStr,
+        onValueChange = { icedSagStr = it },
+        unit = "ft",
+        presetOptions = listOf("12 ft" to "12", "18 ft" to "18", "26 ft" to "26", "35 ft" to "35")
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    EngineeringInputField(
+        label = "Vertical Phase-to-Phase Spacing",
+        value = vertSpacingStr,
+        onValueChange = { vertSpacingStr = it },
+        unit = "ft",
+        presetOptions = listOf("10 ft" to "10", "14 ft" to "14", "18 ft" to "18", "24 ft" to "24")
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    EngineeringInputField(
+        label = "Horizontal Phase Offset (Crossarm Stagger)",
+        value = horizOffsetStr,
+        onValueChange = { horizOffsetStr = it },
+        unit = "ft",
+        presetOptions = listOf("0 ft (Vertical)" to "0", "3 ft" to "3", "6 ft" to "6", "10 ft" to "10")
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    EngineeringInputField(
+        label = "System Nominal Voltage (L-L)",
+        value = voltageStr,
+        onValueChange = { voltageStr = it },
+        unit = "kV",
+        presetOptions = listOf("115 kV" to "115", "230 kV" to "230", "345 kV" to "345", "500 kV" to "500")
+    )
+
+    Spacer(modifier = Modifier.height(16.dp))
+
+    MetricResultBox(
+        label = "Minimum Air Gap Between Ellipses",
+        value = if (isMetric) String.format("%.2f", UnitConverter.feetToMeters(result.minimumAirGapFt)) else String.format("%.2f", result.minimumAirGapFt),
+        unit = if (isMetric) "m" else "ft",
+        secondaryReadout = "Required Gap >= ${String.format("%.1f", result.requiredAirGapFt)} ft (${String.format("%.2f", UnitConverter.feetToMeters(result.requiredAirGapFt))} m) | Center Dist: ${String.format("%.1f", result.centerToCenterFt)} ft",
+        statusText = result.mitigationAdvice,
+        isPassed = result.clearancePassed,
+        standardRef = "EPRI Orange Book / CIGRE TB 322"
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    MetricResultBox(
+        label = "Galloping Envelope Dimensions (Major × Minor)",
+        value = if (isMetric) {
+            "${String.format("%.1f", UnitConverter.feetToMeters(result.majorAxisFt))} × ${String.format("%.1f", UnitConverter.feetToMeters(result.minorAxisFt))}"
+        } else {
+            "${String.format("%.1f", result.majorAxisFt)} × ${String.format("%.1f", result.minorAxisFt)}"
+        },
+        unit = if (isMetric) "m" else "ft",
+        secondaryReadout = "Mode: ${if (isSingleLoop) "Single-Loop (1st Mode)" else "Double-Loop (2nd Mode)"}",
+        standardRef = "Davison Ellipse"
+    )
+
+    Spacer(modifier = Modifier.height(14.dp))
+
+    FieldReportActionBar(
+        reportTitle = "Conductor Galloping Ellipse Assessment (${voltage.toInt()} kV)",
+        reportBody = """
+            Mode: ${if (isSingleLoop) "Single-Loop (1st Harmonic)" else "Double-Loop (2nd Harmonic)"}
+            Iced Sag: $icedSag ft | Vertical Spacing: $vertSpacing ft | Horizontal Offset: $horizOffset ft
+            Ellipse Major × Minor Axis: ${String.format("%.1f", result.majorAxisFt)} ft × ${String.format("%.1f", result.minorAxisFt)} ft
+            Minimum Inter-Ellipse Air Gap: ${String.format("%.2f", result.minimumAirGapFt)} ft (Required >= ${String.format("%.1f", result.requiredAirGapFt)} ft)
+            Verdict: ${if (result.clearancePassed) "PASS" else "CLASH / FLASHOVER RISK"}
+            Recommendation: ${result.mitigationAdvice}
+            Standard: EPRI Transmission Line Reference Book (Orange Book) / CIGRE TB 322
+        """.trimIndent()
+    )
 }

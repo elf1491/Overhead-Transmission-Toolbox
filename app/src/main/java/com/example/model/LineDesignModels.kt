@@ -160,6 +160,79 @@ object LineDesignEngine {
             mvaRating3Phase500kV = (sqrt(3.0) * 500.0 * ampacity) / 1000.0
         )
     }
+
+    /**
+     * NESC Rule 250B / 250C Combined Ice & Wind Resultant Loading + Running Angle Structure Loads.
+     * Per NESC C2-2023 Section 25 & ASCE Manual 74.
+     */
+    fun calculateNescLoadingAndAngle(
+        conductorDiameterInches: Double,
+        bareWeightLbPerFt: Double,
+        district: NescLoadingDistrict,
+        customIceInches: Double = 0.0,
+        customWindPsf: Double = 4.0,
+        customKConstant: Double = 0.0,
+        windSpanFt: Double = 800.0,
+        weightSpanFt: Double = 850.0,
+        lineDeflectionAngleDeg: Double = 0.0,
+        conductorTensionLbf: Double = 10000.0
+    ): NescLoadingResult {
+        val iceIn = if (district == NescLoadingDistrict.CUSTOM) max(0.0, customIceInches) else district.iceInches
+        val windPsf = if (district == NescLoadingDistrict.CUSTOM) max(0.0, customWindPsf) else district.windPsf
+        val kConst = if (district == NescLoadingDistrict.CUSTOM) max(0.0, customKConstant) else district.kConstant
+
+        // Glaze ice density = 57 lb/ft^3 => W_ice = (pi * 57 / 144) * t * (d + t) ≈ 1.2435 * t * (d + t)
+        val iceWeightLbPerFt = 1.2435 * iceIn * (conductorDiameterInches + iceIn)
+        val verticalUnitLoad = bareWeightLbPerFt + iceWeightLbPerFt
+        val icedDiameterIn = conductorDiameterInches + 2.0 * iceIn
+        val windUnitLoad = windPsf * (icedDiameterIn / 12.0)
+
+        // NESC Rule 250B resultant unit load (lb/ft)
+        val resultantUnitLoad = sqrt(verticalUnitLoad.pow(2) + windUnitLoad.pow(2)) + kConst
+
+        // Unfactored per-phase structure loads
+        val verticalStructureLoadLbf = verticalUnitLoad * weightSpanFt
+        val transverseWindLoadLbf = windUnitLoad * max(0.0, windSpanFt)
+        val halfAngleRad = Math.toRadians(abs(lineDeflectionAngleDeg) / 2.0)
+        val transverseAngleTensionLbf = 2.0 * max(0.0, conductorTensionLbf) * sin(halfAngleRad)
+        val totalTransverseLoadLbf = transverseWindLoadLbf + transverseAngleTensionLbf
+
+        // NESC Grade B overload factors (Table 253-1: Vertical = 1.50, Wind = 2.50, Tension = 1.65)
+        val factoredVerticalGradeB = verticalStructureLoadLbf * 1.50
+        val factoredTransverseGradeB = (transverseWindLoadLbf * 2.50) + (transverseAngleTensionLbf * 1.65)
+
+        val weightToWindRatio = if (windSpanFt > 0.0) weightSpanFt / windSpanFt else 0.0
+        val swingAngleDeg = if (verticalStructureLoadLbf > 0.0) {
+            Math.toDegrees(atan2(totalTransverseLoadLbf, verticalStructureLoadLbf))
+        } else {
+            90.0
+        }
+
+        val advisory = when {
+            weightSpanFt <= 0.0 -> "UPLIFT CONDITION: Negative/zero weight span detected. Hold-down weights or dead-end strain structure required."
+            abs(lineDeflectionAngleDeg) > 30.0 -> "HEAVY ANGLE (>30°): Use dead-end strain structure or guyed angle tower per ASCE 74."
+            swingAngleDeg > 45.0 -> "HIGH INSULATOR SWING (${String.format("%.1f", swingAngleDeg)}°): Check tower arm clearance or add V-string / hold-down weight."
+            weightToWindRatio < 0.6 -> "LOW WEIGHT/WIND RATIO (${String.format("%.2f", weightToWindRatio)}): Verify suspension insulator swing under gust wind."
+            else -> "NOMINAL: Structure vertical and transverse loads within standard suspension envelope."
+        }
+
+        return NescLoadingResult(
+            iceWeightLbPerFt = iceWeightLbPerFt,
+            verticalUnitLoadLbPerFt = verticalUnitLoad,
+            windUnitLoadLbPerFt = windUnitLoad,
+            resultantUnitLoadLbPerFt = resultantUnitLoad,
+            verticalStructureLoadLbf = verticalStructureLoadLbf,
+            transverseWindLoadLbf = transverseWindLoadLbf,
+            transverseAngleTensionLbf = transverseAngleTensionLbf,
+            totalTransverseLoadLbf = totalTransverseLoadLbf,
+            factoredVerticalGradeBLbf = factoredVerticalGradeB,
+            factoredTransverseGradeBLbf = factoredTransverseGradeB,
+            insulatorSwingAngleDeg = swingAngleDeg,
+            weightToWindRatio = weightToWindRatio,
+            isUpliftOrHighSwing = weightSpanFt <= 0.0 || swingAngleDeg > 45.0,
+            engineeringAdvisory = advisory
+        )
+    }
 }
 
 data class BlowoutResult(
@@ -177,4 +250,21 @@ data class AmpacityResult(
     val solarGainWPerM: Double,
     val mvaRating3Phase230kV: Double,
     val mvaRating3Phase500kV: Double
+)
+
+data class NescLoadingResult(
+    val iceWeightLbPerFt: Double,
+    val verticalUnitLoadLbPerFt: Double,
+    val windUnitLoadLbPerFt: Double,
+    val resultantUnitLoadLbPerFt: Double,
+    val verticalStructureLoadLbf: Double,
+    val transverseWindLoadLbf: Double,
+    val transverseAngleTensionLbf: Double,
+    val totalTransverseLoadLbf: Double,
+    val factoredVerticalGradeBLbf: Double,
+    val factoredTransverseGradeBLbf: Double,
+    val insulatorSwingAngleDeg: Double,
+    val weightToWindRatio: Double,
+    val isUpliftOrHighSwing: Boolean,
+    val engineeringAdvisory: String
 )

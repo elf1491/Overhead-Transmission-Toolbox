@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -16,79 +17,64 @@ import com.example.ui.components.*
 fun RowEnvironmentScreen(
     onNavigateBack: () -> Unit,
     activeToolId: String = "emf_profile",
+    unitSystem: UnitSystem = UnitSystem.IMPERIAL,
+    onToggleUnitSystem: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var selectedTool by remember { mutableStateOf(activeToolId) }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState())
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onNavigateBack) {
-                Icon(Icons.Default.ArrowBack, contentDescription = "Back to toolbox")
+    ToolScreenScaffold(
+        title = "ROW & Environment",
+        subtitle = "IEEE 644 • NERC FAC-003 • FAA Part 77",
+        unitSystem = unitSystem,
+        onToggleUnitSystem = onToggleUnitSystem,
+        onNavigateBack = onNavigateBack,
+        modifier = modifier,
+        tabsContent = {
+            ScrollableTabRow(
+                selectedTabIndex = when (selectedTool) {
+                    "emf_profile" -> 0
+                    "row_width" -> 1
+                    "corona_noise" -> 2
+                    "nerc_mvcd" -> 3
+                    "faa_obstruction" -> 4
+                    else -> 0
+                },
+                edgePadding = 12.dp
+            ) {
+                Tab(
+                    selected = selectedTool == "emf_profile",
+                    onClick = { selectedTool = "emf_profile" },
+                    text = { Text("EMF Profiler") },
+                    icon = { Icon(Icons.Default.Waves, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
+                Tab(
+                    selected = selectedTool == "row_width",
+                    onClick = { selectedTool = "row_width" },
+                    text = { Text("ROW Corridor Width") },
+                    icon = { Icon(Icons.Default.Straighten, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
+                Tab(
+                    selected = selectedTool == "corona_noise",
+                    onClick = { selectedTool = "corona_noise" },
+                    text = { Text("Corona & Noise") },
+                    icon = { Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
+                Tab(
+                    selected = selectedTool == "nerc_mvcd",
+                    onClick = { selectedTool = "nerc_mvcd" },
+                    text = { Text("NERC FAC-003 MVCD") },
+                    icon = { Icon(Icons.Default.Park, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
+                Tab(
+                    selected = selectedTool == "faa_obstruction",
+                    onClick = { selectedTool = "faa_obstruction" },
+                    text = { Text("FAA Tower Marking") },
+                    icon = { Icon(Icons.Default.FlightTakeoff, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
             }
-            Text(
-                text = "Right-of-Way & Environment",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
-            )
-            Spacer(modifier = Modifier.width(48.dp))
         }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        ScrollableTabRow(
-            selectedTabIndex = when (selectedTool) {
-                "emf_profile" -> 0
-                "row_width" -> 1
-                "corona_noise" -> 2
-                "nerc_mvcd" -> 3
-                "faa_obstruction" -> 4
-                else -> 0
-            },
-            edgePadding = 0.dp
-        ) {
-            Tab(
-                selected = selectedTool == "emf_profile",
-                onClick = { selectedTool = "emf_profile" },
-                text = { Text("EMF Profiler") },
-                icon = { Icon(Icons.Default.Waves, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-            Tab(
-                selected = selectedTool == "row_width",
-                onClick = { selectedTool = "row_width" },
-                text = { Text("ROW Corridor Width") },
-                icon = { Icon(Icons.Default.Straighten, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-            Tab(
-                selected = selectedTool == "corona_noise",
-                onClick = { selectedTool = "corona_noise" },
-                text = { Text("Corona & Noise") },
-                icon = { Icon(Icons.Default.VolumeUp, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-            Tab(
-                selected = selectedTool == "nerc_mvcd",
-                onClick = { selectedTool = "nerc_mvcd" },
-                text = { Text("NERC FAC-003 MVCD") },
-                icon = { Icon(Icons.Default.Park, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-            Tab(
-                selected = selectedTool == "faa_obstruction",
-                onClick = { selectedTool = "faa_obstruction" },
-                text = { Text("FAA Tower Marking") },
-                icon = { Icon(Icons.Default.FlightTakeoff, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
+    ) {
         when (selectedTool) {
             "emf_profile" -> EmfProfileCalculator()
             "row_width" -> RowWidthCalculator()

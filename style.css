@@ -1259,3 +1259,102 @@ canvas {
 .chat-send-btn:hover {
   background: #0088c4;
 }
+
+/* ==================== FIELD REPORT ACTION BAR ==================== */
+.field-report-bar {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.field-report-btn {
+  flex: 1;
+  background: var(--surface-variant);
+  border: 1px solid var(--primary-blue);
+  color: var(--primary-blue-light);
+  padding: 9px 14px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.field-report-btn:hover {
+  background: var(--primary-blue);
+  color: #ffffff;
+}
+
+/* ==================== FIELD DAYLIGHT (HIGH-CONTRAST LIGHT) THEME ==================== */
+body.light-theme {
+  --bg-dark: #f2f5f9;
+  --surface-dark: #ffffff;
+  --surface-card: #ffffff;
+  --surface-variant: #e6eef7;
+  --border-color: #c2d2e4;
+  --primary-blue: #0066a1;
+  --primary-blue-dark: #004c7a;
+  --primary-blue-light: #0066a1;
+  --epri-teal: #007d77;
+  --epri-teal-light: #006b66;
+  --text-main: #0c192c;
+  --text-muted: #465a72;
+}
+
+body.light-theme header {
+  box-shadow: 0 2px 10px rgba(12, 25, 44, 0.08);
+}
+
+body.light-theme .brand-text h1,
+body.light-theme .hero-info h2,
+body.light-theme .metric-value,
+body.light-theme .glossary-title,
+body.light-theme .card-term,
+body.light-theme .quiz-question-text,
+body.light-theme .study-sheet-header h3,
+body.light-theme .sheet-term,
+body.light-theme .chat-header-title h3 {
+  color: #0c192c;
+}
+
+body.light-theme .category-hero {
+  background: linear-gradient(145deg, #ffffff, #e9f2fb);
+}
+
+body.light-theme .flashcard-back {
+  background: #f5fbff;
+}
+
+body.light-theme .card-formula-box,
+body.light-theme .sheet-formula,
+body.light-theme .chat-bubble code {
+  background: #eef4fa;
+  color: #0c192c;
+}
+
+body.light-theme .card-formula-box code,
+body.light-theme .sheet-formula code {
+  color: #0c192c;
+}
+
+body.light-theme .card-context-box,
+body.light-theme .sheet-context {
+  color: #1e334a;
+}
+
+body.light-theme .quiz-opt-btn.correct {
+  color: #065f46;
+}
+
+body.light-theme .quiz-opt-btn.wrong {
+  color: #991b1b;
+}
+
+body.light-theme .quiz-explanation-box.pass {
+  color: #065f46;
+}
+
+body.light-theme .quiz-explanation-box.fail {
+  color: #991b1b;
+}
+

@@ -26,11 +26,11 @@ data class QuickPrompt(
 object TransmissionKnowledgeBase {
 
     val QUICK_PROMPTS = listOf(
+        QuickPrompt("NESC 250 Ice & Angle", "How do I calculate NESC 250B Heavy ice load and running angle pull?"),
+        QuickPrompt("Line Impedance & SIL", "How is Surge Impedance Loading (SIL) calculated for a 3-phase line?"),
+        QuickPrompt("Galloping Ellipses", "How do I check for phase clash during conductor ice galloping?"),
         QuickPrompt("Emissivity & Rating", "How does conductor surface emissivity affect ampacity?"),
-        QuickPrompt("NESC 232 Road Clearance", "What is the minimum ground clearance for a 138 kV line over roads?"),
         QuickPrompt("OSHA MAD Formula", "How is live-line Minimum Approach Distance calculated?"),
-        QuickPrompt("Catenary Sag Calculation", "What is the formula for conductor catenary sag?"),
-        QuickPrompt("Galvanized Zinc Life", "How long does zinc galvanizing last in industrial C4 environments?"),
         QuickPrompt("FERC 881 AAR", "What are the core requirements of FERC Order 881 for AAR?")
     )
 
@@ -79,6 +79,14 @@ object TransmissionKnowledgeBase {
                     toolTitle = "Conductor Blowout & Sway",
                     glossaryCategory = "Line Design",
                     glossaryTerm = "Conductor Blowout"
+                )
+            q.contains("250") || q.contains("ice load") || q.contains("angle load") || q.contains("running angle") || q.contains("resultant load") || q.contains("weight span") || a.contains("nesc rule 250") ->
+                SuggestedNavigation(
+                    toolCategory = "line_design",
+                    toolId = "nesc_loading",
+                    toolTitle = "NESC 250 Ice/Wind & Angle Loads",
+                    glossaryCategory = "Line Design",
+                    glossaryTerm = "NESC Loading Districts (Rule 250B)"
                 )
             q.contains("nesc") || q.contains("clearance") || q.contains("table 232") ->
                 SuggestedNavigation(
@@ -152,6 +160,14 @@ object TransmissionKnowledgeBase {
                     glossaryCategory = "Inspection & Assessment",
                     glossaryTerm = "Lattice Member Slenderness (KL/r)"
                 )
+            q.contains("galloping") || q.contains("ellipse") || q.contains("phase clash") || q.contains("interphase spacer") || a.contains("galloping ellipse") ->
+                SuggestedNavigation(
+                    toolCategory = "inspection",
+                    toolId = "galloping",
+                    toolTitle = "Galloping Ellipse & Phase Clash",
+                    glossaryCategory = "Inspection & Assessment",
+                    glossaryTerm = "Conductor Galloping"
+                )
             q.contains("mad") || q.contains("minimum approach") || q.contains("osha") ->
                 SuggestedNavigation(
                     toolCategory = "inspection",
@@ -191,6 +207,14 @@ object TransmissionKnowledgeBase {
                     toolTitle = "Wenner 4-Point Soil Profiler",
                     glossaryCategory = "Lightning & Grounding",
                     glossaryTerm = "Apparent Soil Resistivity (ρ)"
+                )
+            q.contains("sil") || q.contains("surge impedance") || q.contains("line impedance") || q.contains("charging mvar") || q.contains("reactance") || q.contains("gmd") || a.contains("surge impedance loading") ->
+                SuggestedNavigation(
+                    toolCategory = "conductor",
+                    toolId = "line_impedance",
+                    toolTitle = "3-Phase Line Impedance & SIL",
+                    glossaryCategory = "Conductor and Hardware",
+                    glossaryTerm = "Surge Impedance Loading (SIL)"
                 )
             q.contains("acsr") || q.contains("conductor db") || q.contains("drake") || q.contains("hawk") ->
                 SuggestedNavigation(
@@ -283,6 +307,40 @@ Per **IEEE Std 738-2012 Clause 6**:
 Higher emissivity increases radiant heat dissipation (q_r = 1.78 · 10⁻⁸ · ε · D · [(T_c+273)⁴ - (T_a+273)⁴]), which can increase the allowable steady-state current capacity by **10% to 22%** compared to new shiny conductors under moderate ambient temperatures!
 
 Use the **Emissivity & Solar Absorptivity Calculator** in Line Design to test exact weatherings and ampacity changes.
+            """.trimIndent()
+
+            q.contains("250") || q.contains("ice load") || q.contains("angle load") || q.contains("running angle") || q.contains("resultant load") || q.contains("weight span") -> """
+**NESC Rule 250B Ice/Wind Loading & Running Angle Structure Loads**
+Per **NESC C2-2023 Section 25 & ASCE Manual 74**:
+- **Glaze Ice Unit Weight:** W_ice = 1.2435 · t · (d + t) lb/ft (57 lb/ft³ glaze ice).
+- **NESC Heavy District:** 0.50 in radial ice, 4.0 psf wind, K = 0.30 lb/ft at 0°F.
+- **Resultant Conductor Load:** w_r = √(W_v² + W_h²) + K.
+- **Running Angle Transverse Pull:** T_angle = 2 · H · sin(θ / 2).
+- **Grade B Overload Factors (Table 253-1):** Vertical = 1.50, Wind = 2.50, Angle Tension = 1.65.
+
+Open the **NESC 250 Ice/Wind & Angle Loads** tool in Line Design to compute factored Grade B structure loads and insulator swing angle.
+            """.trimIndent()
+
+            q.contains("sil") || q.contains("surge impedance") || q.contains("line impedance") || q.contains("charging mvar") || q.contains("reactance") -> """
+**3-Phase Line Impedance & Surge Impedance Loading (SIL)**
+Per **EPRI Transmission Line Reference Book (Red Book)**:
+- **Inductive Reactance (60 Hz):** X_L = 0.12134 · ln(GMD / D_sL) Ω/mile.
+- **Capacitive Susceptance (60 Hz):** B_C = 33.753 / ln(GMD / D_sC) µS/mile.
+- **Surge Impedance (Z_c):** Z_c ≈ √(L / C) ≈ 370–400 Ω (single) or 260–320 Ω (bundled).
+- **SIL (MW):** SIL = V_LL² / Z_c. Operating at SIL balances inductive MVAR absorption with capacitive MVAR generation, yielding a flat voltage profile.
+
+Launch the **3-Phase Line Impedance & SIL** tool under Conductor & Hardware to model 1–4 subconductor bundles, charging MVAR, and voltage drop.
+            """.trimIndent()
+
+            q.contains("galloping") || q.contains("ellipse") || q.contains("phase clash") || q.contains("interphase spacer") -> """
+**Conductor Ice Galloping Ellipses & Phase Clash**
+Per **EPRI Orange Book & CIGRE TB 322**:
+- Asymmetric glaze ice forms an airfoil profile on conductors, causing high-amplitude (5–35 ft), low-frequency (0.1–1 Hz) vertical/elliptical oscillations under crosswinds.
+- **Single-Loop (1st Mode) Envelope:** Major axis ≈ 1.0 × S_ice + 1.0 ft.
+- **Double-Loop (2nd Mode) Envelope:** Major axis ≈ 0.40 × S_ice + 1.0 ft.
+- **Mitigation:** Install **Interphase Spacers (IPS)** at 1/3 and 2/3 span points, add detuning pendulums, or increase horizontal phase offset.
+
+Use the **Galloping Ellipse & Phase Clash** tool in Inspection & Assessment to check air gap margins.
             """.trimIndent()
 
             q.contains("nesc") && (q.contains("232") || q.contains("clearance") || q.contains("road")) -> """

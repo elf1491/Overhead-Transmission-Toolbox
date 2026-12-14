@@ -15,101 +15,96 @@ import com.example.ui.components.*
 import com.example.ui.theme.*
 import kotlin.math.*
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
+import androidx.compose.ui.text.font.FontWeight
+
 @Composable
 fun LineDesignScreen(
     onNavigateBack: () -> Unit,
     activeToolId: String = "catenary",
+    unitSystem: UnitSystem = UnitSystem.IMPERIAL,
+    onToggleUnitSystem: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var selectedTool by remember { mutableStateOf(activeToolId) }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState())
-    ) {
-        // Top Navigation Bar
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onNavigateBack) {
-                Icon(Icons.Default.ArrowBack, contentDescription = "Back to toolbox")
+    ToolScreenScaffold(
+        title = "Line Design Tools",
+        subtitle = "Catenary, NESC 250/232, IEEE 738 & FERC 881",
+        unitSystem = unitSystem,
+        onToggleUnitSystem = onToggleUnitSystem,
+        onNavigateBack = onNavigateBack,
+        modifier = modifier,
+        tabsContent = {
+            ScrollableTabRow(
+                selectedTabIndex = when (selectedTool) {
+                    "catenary" -> 0
+                    "nesc_loading" -> 1
+                    "ruling_span" -> 2
+                    "blowout" -> 3
+                    "ampacity" -> 4
+                    "emissivity" -> 5
+                    "nesc_clearance" -> 6
+                    "ferc_aar" -> 7
+                    else -> 0
+                },
+                edgePadding = 12.dp
+            ) {
+                Tab(
+                    selected = selectedTool == "catenary",
+                    onClick = { selectedTool = "catenary" },
+                    text = { Text("Catenary Sag") },
+                    icon = { Icon(Icons.Default.Timeline, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
+                Tab(
+                    selected = selectedTool == "nesc_loading",
+                    onClick = { selectedTool = "nesc_loading" },
+                    text = { Text("NESC 250 Load") },
+                    icon = { Icon(Icons.Default.AcUnit, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
+                Tab(
+                    selected = selectedTool == "ruling_span",
+                    onClick = { selectedTool = "ruling_span" },
+                    text = { Text("Ruling Span") },
+                    icon = { Icon(Icons.Default.Calculate, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
+                Tab(
+                    selected = selectedTool == "blowout",
+                    onClick = { selectedTool = "blowout" },
+                    text = { Text("Blowout / Sway") },
+                    icon = { Icon(Icons.Default.Air, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
+                Tab(
+                    selected = selectedTool == "ampacity",
+                    onClick = { selectedTool = "ampacity" },
+                    text = { Text("IEEE 738 Ampacity") },
+                    icon = { Icon(Icons.Default.Bolt, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
+                Tab(
+                    selected = selectedTool == "emissivity",
+                    onClick = { selectedTool = "emissivity" },
+                    text = { Text("Emissivity & Solar") },
+                    icon = { Icon(Icons.Default.WbSunny, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
+                Tab(
+                    selected = selectedTool == "nesc_clearance",
+                    onClick = { selectedTool = "nesc_clearance" },
+                    text = { Text("NESC 232 Clearance") },
+                    icon = { Icon(Icons.Default.Straighten, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
+                Tab(
+                    selected = selectedTool == "ferc_aar",
+                    onClick = { selectedTool = "ferc_aar" },
+                    text = { Text("FERC 881 AAR") },
+                    icon = { Icon(Icons.AutoMirrored.Filled.TrendingUp, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
             }
-            Text(
-                text = "Line Design Tools",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
-            )
-            Spacer(modifier = Modifier.width(48.dp))
         }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Tool Selector Tabs
-        ScrollableTabRow(
-            selectedTabIndex = when (selectedTool) {
-                "catenary" -> 0
-                "ruling_span" -> 1
-                "blowout" -> 2
-                "ampacity" -> 3
-                "emissivity" -> 4
-                "nesc_clearance" -> 5
-                "ferc_aar" -> 6
-                else -> 0
-            },
-            edgePadding = 0.dp
-        ) {
-            Tab(
-                selected = selectedTool == "catenary",
-                onClick = { selectedTool = "catenary" },
-                text = { Text("Catenary Sag") },
-                icon = { Icon(Icons.Default.Timeline, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-            Tab(
-                selected = selectedTool == "ruling_span",
-                onClick = { selectedTool = "ruling_span" },
-                text = { Text("Ruling Span") },
-                icon = { Icon(Icons.Default.Calculate, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-            Tab(
-                selected = selectedTool == "blowout",
-                onClick = { selectedTool = "blowout" },
-                text = { Text("Blowout / Sway") },
-                icon = { Icon(Icons.Default.Air, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-            Tab(
-                selected = selectedTool == "ampacity",
-                onClick = { selectedTool = "ampacity" },
-                text = { Text("IEEE 738 Ampacity") },
-                icon = { Icon(Icons.Default.Bolt, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-            Tab(
-                selected = selectedTool == "emissivity",
-                onClick = { selectedTool = "emissivity" },
-                text = { Text("Emissivity & Solar") },
-                icon = { Icon(Icons.Default.WbSunny, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-            Tab(
-                selected = selectedTool == "nesc_clearance",
-                onClick = { selectedTool = "nesc_clearance" },
-                text = { Text("NESC 232 Clearance") },
-                icon = { Icon(Icons.Default.Straighten, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-            Tab(
-                selected = selectedTool == "ferc_aar",
-                onClick = { selectedTool = "ferc_aar" },
-                text = { Text("FERC 881 AAR") },
-                icon = { Icon(Icons.Default.TrendingUp, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
+    ) {
         when (selectedTool) {
-            "catenary" -> CatenaryCalculator()
+            "catenary" -> CatenaryCalculator(unitSystem = unitSystem)
+            "nesc_loading" -> NescLoadingCalculator(unitSystem = unitSystem)
             "ruling_span" -> RulingSpanCalculator()
             "blowout" -> BlowoutCalculator()
             "ampacity" -> AmpacityCalculator()
@@ -121,7 +116,8 @@ fun LineDesignScreen(
 }
 
 @Composable
-fun CatenaryCalculator() {
+fun CatenaryCalculator(unitSystem: UnitSystem = UnitSystem.IMPERIAL) {
+    val isMetric = unitSystem == UnitSystem.METRIC
     var spanStr by remember { mutableStateOf("800") }
     var weightStr by remember { mutableStateOf("1.094") } // Drake ACSR lb/ft
     var tensionStr by remember { mutableStateOf("6300") } // ~20% of Drake RTS
@@ -141,7 +137,7 @@ fun CatenaryCalculator() {
     Text(
         text = "Catenary Sag & Tension Calculator",
         style = MaterialTheme.typography.titleMedium,
-        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+        fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary
     )
     Text(
@@ -152,12 +148,13 @@ fun CatenaryCalculator() {
 
     Spacer(modifier = Modifier.height(12.dp))
 
-    // Interactive Profile Diagram
+    // Dynamic Interactive Profile Diagram
     CatenaryProfileCanvas(
         spanLength = span,
         sag = result.sag,
         supportHeight = height,
-        minClearance = result.minGroundClearance
+        minClearance = result.minGroundClearance,
+        unitSystem = unitSystem
     )
 
     Spacer(modifier = Modifier.height(16.dp))
@@ -168,7 +165,7 @@ fun CatenaryCalculator() {
         value = spanStr,
         onValueChange = { spanStr = it },
         unit = "ft",
-        presetOptions = listOf("400 ft" to "400", "800 ft" to "800", "1200 ft" to "1200")
+        presetOptions = listOf("400 ft" to "400", "800 ft" to "800", "1200 ft" to "1200", "1600 ft" to "1600")
     )
 
     Spacer(modifier = Modifier.height(10.dp))
@@ -178,7 +175,7 @@ fun CatenaryCalculator() {
         value = weightStr,
         onValueChange = { weightStr = it },
         unit = "lb/ft",
-        presetOptions = listOf("Drake (1.094)" to "1.094", "Hawk (0.655)" to "0.655", "Cardinal (1.226)" to "1.226")
+        presetOptions = listOf("Drake (1.094)" to "1.094", "Hawk (0.655)" to "0.655", "Cardinal (1.226)" to "1.226", "Lapwing (1.792)" to "1.792")
     )
 
     Spacer(modifier = Modifier.height(10.dp))
@@ -202,19 +199,20 @@ fun CatenaryCalculator() {
 
     Spacer(modifier = Modifier.height(16.dp))
 
-    // Results
+    // Results (honoring US / SI toggle with dual secondary readout)
     Text(
-        text = "Catenary Analysis Results",
+        text = "Catenary Analysis Results (${if (isMetric) "SI Metric" else "US Customary"})",
         style = MaterialTheme.typography.titleMedium,
-        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+        fontWeight = FontWeight.Bold
     )
 
     Spacer(modifier = Modifier.height(8.dp))
 
     MetricResultBox(
         label = "Mid-Span Maximum Sag (S)",
-        value = String.format("%.2f", result.sag),
-        unit = "ft",
+        value = if (isMetric) String.format("%.2f", UnitConverter.feetToMeters(result.sag)) else String.format("%.2f", result.sag),
+        unit = if (isMetric) "m" else "ft",
+        secondaryReadout = if (isMetric) "US: ${String.format("%.2f", result.sag)} ft" else "SI: ${String.format("%.2f", UnitConverter.feetToMeters(result.sag))} m",
         standardRef = "S = C·[cosh(L/2C) - 1]"
     )
 
@@ -222,9 +220,10 @@ fun CatenaryCalculator() {
 
     MetricResultBox(
         label = "Ground Clearance at Mid-Span",
-        value = String.format("%.2f", result.minGroundClearance),
-        unit = "ft",
-        statusText = if (result.minGroundClearance >= 25.0) "Passes NESC Grade B standard clearance (>25 ft)" else "Warning: Clearance below 25 ft threshold",
+        value = if (isMetric) String.format("%.2f", UnitConverter.feetToMeters(result.minGroundClearance)) else String.format("%.2f", result.minGroundClearance),
+        unit = if (isMetric) "m" else "ft",
+        secondaryReadout = if (isMetric) "US: ${String.format("%.2f", result.minGroundClearance)} ft" else "SI: ${String.format("%.2f", UnitConverter.feetToMeters(result.minGroundClearance))} m",
+        statusText = if (result.minGroundClearance >= 25.0) "Passes NESC Grade B standard clearance (>25 ft / 7.6 m)" else "Warning: Clearance below 25 ft (7.6 m) threshold",
         isPassed = result.minGroundClearance >= 25.0,
         standardRef = "NESC Table 232-1"
     )
@@ -233,8 +232,9 @@ fun CatenaryCalculator() {
 
     MetricResultBox(
         label = "Maximum Tension at Support",
-        value = String.format("%.0f", result.maxTension),
-        unit = "lbf",
+        value = if (isMetric) String.format("%.2f", UnitConverter.lbfToKiloNewtons(result.maxTension)) else String.format("%.0f", result.maxTension),
+        unit = if (isMetric) "kN" else "lbf",
+        secondaryReadout = if (isMetric) "US: ${String.format("%.0f", result.maxTension)} lbf" else "SI: ${String.format("%.2f", UnitConverter.lbfToKiloNewtons(result.maxTension))} kN",
         statusText = "Tension is ${String.format("%.1f", result.tensionPercentRts)}% of Rated Breaking Strength (RBS)",
         isPassed = result.tensionPercentRts <= 25.0,
         standardRef = "T_max = H + w·S"
@@ -244,9 +244,26 @@ fun CatenaryCalculator() {
 
     MetricResultBox(
         label = "Catenary Parameter (C = H / w)",
-        value = String.format("%.1f", result.catenaryParameterC),
-        unit = "ft",
+        value = if (isMetric) String.format("%.1f", UnitConverter.feetToMeters(result.catenaryParameterC)) else String.format("%.1f", result.catenaryParameterC),
+        unit = if (isMetric) "m" else "ft",
+        secondaryReadout = "Arc Length: ${String.format("%.2f", result.conductorArcLength)} ft (${String.format("%.2f", UnitConverter.feetToMeters(result.conductorArcLength))} m)",
         standardRef = "Curvature Constant"
+    )
+
+    Spacer(modifier = Modifier.height(14.dp))
+
+    FieldReportActionBar(
+        reportTitle = "Catenary Sag & Tension Analysis",
+        reportBody = """
+            Span: $span ft (${String.format("%.1f", UnitConverter.feetToMeters(span))} m)
+            Unit Weight: $weight lb/ft | Horiz Tension: $tension lbf
+            Attachment Height: $height ft
+            Mid-Span Sag: ${String.format("%.2f", result.sag)} ft (${String.format("%.2f", UnitConverter.feetToMeters(result.sag))} m)
+            Ground Clearance: ${String.format("%.2f", result.minGroundClearance)} ft (${String.format("%.2f", UnitConverter.feetToMeters(result.minGroundClearance))} m)
+            Max Support Tension: ${String.format("%.0f", result.maxTension)} lbf (${String.format("%.1f", result.tensionPercentRts)}% RTS)
+            Catenary Parameter C: ${String.format("%.1f", result.catenaryParameterC)} ft
+            Standard: IEEE Std 738 / NESC Section 25
+        """.trimIndent()
     )
 }
 
@@ -938,4 +955,200 @@ fun FercAarCalculator() {
             )
         }
     }
+}
+
+@Composable
+fun NescLoadingCalculator(unitSystem: UnitSystem = UnitSystem.IMPERIAL) {
+    val isMetric = unitSystem == UnitSystem.METRIC
+    var selectedConductor by remember { mutableStateOf(STANDARD_CONDUCTORS[1]) } // Drake
+    var selectedDistrict by remember { mutableStateOf(NescLoadingDistrict.HEAVY) }
+    var customIceStr by remember { mutableStateOf("0.75") }
+    var customWindStr by remember { mutableStateOf("6.0") }
+    var windSpanStr by remember { mutableStateOf("800") }
+    var weightSpanStr by remember { mutableStateOf("850") }
+    var lineAngleStr by remember { mutableStateOf("10") }
+    var tensionStr by remember { mutableStateOf("11000") }
+
+    val customIce = customIceStr.toDoubleOrNull() ?: 0.75
+    val customWind = customWindStr.toDoubleOrNull() ?: 6.0
+    val windSpan = windSpanStr.toDoubleOrNull() ?: 800.0
+    val weightSpan = weightSpanStr.toDoubleOrNull() ?: 850.0
+    val lineAngle = lineAngleStr.toDoubleOrNull() ?: 10.0
+    val tension = tensionStr.toDoubleOrNull() ?: 11000.0
+
+    val result = remember(selectedConductor, selectedDistrict, customIce, customWind, windSpan, weightSpan, lineAngle, tension) {
+        LineDesignEngine.calculateNescLoadingAndAngle(
+            conductorDiameterInches = selectedConductor.diameterInches,
+            bareWeightLbPerFt = selectedConductor.weightLbPerFt,
+            district = selectedDistrict,
+            customIceInches = customIce,
+            customWindPsf = customWind,
+            windSpanFt = windSpan,
+            weightSpanFt = weightSpan,
+            lineDeflectionAngleDeg = lineAngle,
+            conductorTensionLbf = tension
+        )
+    }
+
+    Text(
+        text = "NESC 250 Ice/Wind & Structure Angle Load",
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary
+    )
+    Text(
+        text = "Combined NESC Rule 250B/250C conductor resultant load, running-angle pull, and Grade B factored structure loads (ASCE 74).",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+
+    Spacer(modifier = Modifier.height(12.dp))
+
+    NescLoadVectorCanvas(
+        verticalLoadLbf = result.verticalStructureLoadLbf,
+        transverseLoadLbf = result.totalTransverseLoadLbf,
+        swingAngleDeg = result.insulatorSwingAngleDeg,
+        unitSystem = unitSystem
+    )
+
+    Spacer(modifier = Modifier.height(14.dp))
+
+    Text("Conductor Preset:", style = MaterialTheme.typography.labelMedium)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+    ) {
+        STANDARD_CONDUCTORS.take(10).forEach { cond ->
+            FilterChip(
+                selected = selectedConductor.codeWord == cond.codeWord,
+                onClick = { selectedConductor = cond },
+                label = { Text("${cond.codeWord} (${cond.sizeKcmil.toInt()})") }
+            )
+        }
+    }
+
+    Spacer(modifier = Modifier.height(10.dp))
+
+    Text("NESC Loading District (Table 250-1):", style = MaterialTheme.typography.labelMedium)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+    ) {
+        NescLoadingDistrict.entries.forEach { dist ->
+            FilterChip(
+                selected = selectedDistrict == dist,
+                onClick = { selectedDistrict = dist },
+                label = { Text(dist.label) }
+            )
+        }
+    }
+
+    if (selectedDistrict == NescLoadingDistrict.CUSTOM) {
+        Spacer(modifier = Modifier.height(8.dp))
+        EngineeringInputField(
+            label = "Custom Radial Glaze Ice Thickness",
+            value = customIceStr,
+            onValueChange = { customIceStr = it },
+            unit = "in"
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        EngineeringInputField(
+            label = "Custom Wind Pressure",
+            value = customWindStr,
+            onValueChange = { customWindStr = it },
+            unit = "psf"
+        )
+    }
+
+    Spacer(modifier = Modifier.height(10.dp))
+
+    EngineeringInputField(
+        label = "Wind Span (Horizontal Span)",
+        value = windSpanStr,
+        onValueChange = { windSpanStr = it },
+        unit = "ft",
+        presetOptions = listOf("500 ft" to "500", "800 ft" to "800", "1200 ft" to "1200")
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    EngineeringInputField(
+        label = "Weight Span (Vertical Span)",
+        value = weightSpanStr,
+        onValueChange = { weightSpanStr = it },
+        unit = "ft",
+        presetOptions = listOf("Uplift (-100)" to "-100", "600 ft" to "600", "850 ft" to "850", "1100 ft" to "1100")
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    EngineeringInputField(
+        label = "Line Deflection Angle (θ)",
+        value = lineAngleStr,
+        onValueChange = { lineAngleStr = it },
+        unit = "deg",
+        presetOptions = listOf("Tangent (0°)" to "0", "Light (5°)" to "5", "Running (15°)" to "15", "Heavy (45°)" to "45")
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    EngineeringInputField(
+        label = "Loaded Conductor Tension (H)",
+        value = tensionStr,
+        onValueChange = { tensionStr = it },
+        unit = "lbf"
+    )
+
+    Spacer(modifier = Modifier.height(16.dp))
+
+    MetricResultBox(
+        label = "NESC Resultant Conductor Unit Load (W_r)",
+        value = if (isMetric) String.format("%.2f", result.resultantUnitLoadLbPerFt * 14.5939) else String.format("%.3f", result.resultantUnitLoadLbPerFt),
+        unit = if (isMetric) "N/m" else "lb/ft",
+        secondaryReadout = "Ice: ${String.format("%.3f", result.iceWeightLbPerFt)} lb/ft • Wind: ${String.format("%.3f", result.windUnitLoadLbPerFt)} lb/ft • Vert: ${String.format("%.3f", result.verticalUnitLoadLbPerFt)} lb/ft",
+        standardRef = "W_r = √(W_v² + W_h²) + K"
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    MetricResultBox(
+        label = "Total Transverse Structure Load (Per Phase)",
+        value = if (isMetric) String.format("%.2f", UnitConverter.lbfToKiloNewtons(result.totalTransverseLoadLbf)) else String.format("%.0f", result.totalTransverseLoadLbf),
+        unit = if (isMetric) "kN" else "lbf",
+        secondaryReadout = "Wind: ${result.transverseWindLoadLbf.toInt()} lbf + Angle Pull: ${result.transverseAngleTensionLbf.toInt()} lbf | Grade B Factored: ${result.factoredTransverseGradeBLbf.toInt()} lbf",
+        standardRef = "T = W_h·S_w + 2H·sin(θ/2)"
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    MetricResultBox(
+        label = "Vertical Structure Load & Insulator Swing",
+        value = if (isMetric) String.format("%.2f", UnitConverter.lbfToKiloNewtons(result.verticalStructureLoadLbf)) else String.format("%.0f", result.verticalStructureLoadLbf),
+        unit = if (isMetric) "kN" else "lbf",
+        secondaryReadout = "Grade B Factored Vertical (1.5×): ${result.factoredVerticalGradeBLbf.toInt()} lbf • Swing Angle: ${String.format("%.1f", result.insulatorSwingAngleDeg)}° • W/W Ratio: ${String.format("%.2f", result.weightToWindRatio)}",
+        statusText = result.engineeringAdvisory,
+        isPassed = !result.isUpliftOrHighSwing,
+        standardRef = "NESC Table 253-1 (Grade B)"
+    )
+
+    Spacer(modifier = Modifier.height(14.dp))
+
+    FieldReportActionBar(
+        reportTitle = "NESC 250 Ice/Wind & Angle Structure Load (${selectedConductor.codeWord})",
+        reportBody = """
+            Conductor: ${selectedConductor.codeWord} (${selectedConductor.sizeKcmil} kcmil ${selectedConductor.type})
+            Loading Case: ${selectedDistrict.label}
+            Wind Span: $windSpan ft | Weight Span: $weightSpan ft | Line Angle: $lineAngle°
+            Ice Weight: ${String.format("%.3f", result.iceWeightLbPerFt)} lb/ft | Resultant W_r: ${String.format("%.3f", result.resultantUnitLoadLbPerFt)} lb/ft
+            Unfactored Vertical Load: ${result.verticalStructureLoadLbf.toInt()} lbf (Grade B Factored: ${result.factoredVerticalGradeBLbf.toInt()} lbf)
+            Unfactored Transverse Load: ${result.totalTransverseLoadLbf.toInt()} lbf (Grade B Factored: ${result.factoredTransverseGradeBLbf.toInt()} lbf)
+            Insulator Swing Angle: ${String.format("%.1f", result.insulatorSwingAngleDeg)}°
+            Advisory: ${result.engineeringAdvisory}
+            Standard: NESC C2-2023 Rule 250B/250C & Table 253-1
+        """.trimIndent()
+    )
 }

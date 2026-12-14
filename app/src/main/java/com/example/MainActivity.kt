@@ -31,9 +31,13 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MyApplicationTheme {
+            var isDarkTheme by remember { mutableStateOf(true) }
+            MyApplicationTheme(darkTheme = isDarkTheme) {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    OttApp()
+                    OttApp(
+                        isDarkTheme = isDarkTheme,
+                        onToggleTheme = { isDarkTheme = !isDarkTheme }
+                    )
                 }
             }
         }
@@ -41,10 +45,20 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun OttApp() {
+fun OttApp(
+    isDarkTheme: Boolean = true,
+    onToggleTheme: () -> Unit = {}
+) {
     var currentScreen by remember { mutableStateOf<AppDestination>(AppDestination.Home) }
     var selectedCategoryIndex by remember { mutableStateOf(0) }
     var unitSystem by remember { mutableStateOf(UnitSystem.IMPERIAL) }
+    var pinnedToolIds by remember {
+        mutableStateOf(setOf("catenary", "nesc_loading", "osha_mad", "line_impedance"))
+    }
+
+    val togglePin: (String) -> Unit = { toolId ->
+        pinnedToolIds = if (toolId in pinnedToolIds) pinnedToolIds - toolId else pinnedToolIds + toolId
+    }
 
     when (val screen = currentScreen) {
         is AppDestination.Home -> {
@@ -72,7 +86,11 @@ fun OttApp() {
                     currentScreen = AppDestination.Chat
                 },
                 unitSystem = unitSystem,
-                onToggleUnitSystem = { unitSystem = unitSystem.toggle() }
+                onToggleUnitSystem = { unitSystem = unitSystem.toggle() },
+                isDarkTheme = isDarkTheme,
+                onToggleTheme = onToggleTheme,
+                pinnedToolIds = pinnedToolIds,
+                onTogglePinTool = togglePin
             )
         }
 
@@ -80,6 +98,8 @@ fun OttApp() {
             BackHandler { currentScreen = AppDestination.Home }
             LineDesignScreen(
                 activeToolId = screen.toolId,
+                unitSystem = unitSystem,
+                onToggleUnitSystem = { unitSystem = unitSystem.toggle() },
                 onNavigateBack = { currentScreen = AppDestination.Home }
             )
         }
@@ -88,6 +108,8 @@ fun OttApp() {
             BackHandler { currentScreen = AppDestination.Home }
             CorrosionScreen(
                 activeToolId = screen.toolId,
+                unitSystem = unitSystem,
+                onToggleUnitSystem = { unitSystem = unitSystem.toggle() },
                 onNavigateBack = { currentScreen = AppDestination.Home }
             )
         }
@@ -96,6 +118,8 @@ fun OttApp() {
             BackHandler { currentScreen = AppDestination.Home }
             InspectionScreen(
                 activeToolId = screen.toolId,
+                unitSystem = unitSystem,
+                onToggleUnitSystem = { unitSystem = unitSystem.toggle() },
                 onNavigateBack = { currentScreen = AppDestination.Home }
             )
         }
@@ -104,6 +128,8 @@ fun OttApp() {
             BackHandler { currentScreen = AppDestination.Home }
             LightningGroundingScreen(
                 activeToolId = screen.toolId,
+                unitSystem = unitSystem,
+                onToggleUnitSystem = { unitSystem = unitSystem.toggle() },
                 onNavigateBack = { currentScreen = AppDestination.Home }
             )
         }
@@ -112,6 +138,8 @@ fun OttApp() {
             BackHandler { currentScreen = AppDestination.Home }
             ConductorHardwareScreen(
                 activeToolId = screen.toolId,
+                unitSystem = unitSystem,
+                onToggleUnitSystem = { unitSystem = unitSystem.toggle() },
                 onNavigateBack = { currentScreen = AppDestination.Home }
             )
         }
@@ -120,6 +148,8 @@ fun OttApp() {
             BackHandler { currentScreen = AppDestination.Home }
             RowEnvironmentScreen(
                 activeToolId = screen.toolId,
+                unitSystem = unitSystem,
+                onToggleUnitSystem = { unitSystem = unitSystem.toggle() },
                 onNavigateBack = { currentScreen = AppDestination.Home }
             )
         }

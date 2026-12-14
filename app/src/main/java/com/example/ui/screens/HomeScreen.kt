@@ -2,9 +2,13 @@ package com.example.ui.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -14,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.model.*
 import com.example.ui.components.*
@@ -40,7 +45,7 @@ val APP_CATEGORIES = listOf(
     CategoryDefinition(
         id = "line_design",
         title = "Line Design",
-        subtitle = "Catenary sag, ruling span, blowout sway & ampacity",
+        subtitle = "Catenary sag, NESC 250 ice/wind, ruling span & ampacity",
         icon = Icons.Default.Timeline,
         tools = listOf(
             ToolDefinition(
@@ -49,6 +54,14 @@ val APP_CATEGORIES = listOf(
                 tag = "CALCULATOR",
                 description = "Level span sag, clearance to ground datum, and tension % RTS under NESC loading.",
                 icon = Icons.Default.Timeline,
+                screenCategory = "line_design"
+            ),
+            ToolDefinition(
+                id = "nesc_loading",
+                title = "NESC 250 Ice/Wind & Angle Load",
+                tag = "SIMULATION",
+                description = "Rule 250B/250C resultant ice+wind loading, Grade B factored loads, running angle pull, and swing check.",
+                icon = Icons.Default.AcUnit,
                 screenCategory = "line_design"
             ),
             ToolDefinition(
@@ -96,7 +109,7 @@ val APP_CATEGORIES = listOf(
                 title = "FERC 881 Ambient-Adjusted Rating",
                 tag = "CALCULATOR",
                 description = "Hourly dynamic transmission ratings based on ambient temperatures and day/night solar heating per FERC Order 881.",
-                icon = Icons.Default.TrendingUp,
+                icon = Icons.AutoMirrored.Filled.TrendingUp,
                 screenCategory = "line_design"
             )
         )
@@ -144,7 +157,7 @@ val APP_CATEGORIES = listOf(
     CategoryDefinition(
         id = "inspection",
         title = "Inspection & Assessment",
-        subtitle = "Defect priority matrix, pole sounding & member buckling",
+        subtitle = "Defect priority matrix, galloping ellipse, pole sounding & buckling",
         icon = Icons.Default.AssignmentLate,
         tools = listOf(
             ToolDefinition(
@@ -153,6 +166,14 @@ val APP_CATEGORIES = listOf(
                 tag = "SIMULATION",
                 description = "EPRI / NESC structural, foundation, hardware, and insulator defect scoring with P1-P5 urgency.",
                 icon = Icons.Default.AssignmentLate,
+                screenCategory = "inspection"
+            ),
+            ToolDefinition(
+                id = "galloping",
+                title = "Galloping Ellipse & Phase Clash",
+                tag = "SIMULATION",
+                description = "EPRI Orange Book / CIGRE TB 322 single & double-loop ice galloping envelope clearance check.",
+                icon = Icons.Default.SyncAlt,
                 screenCategory = "inspection"
             ),
             ToolDefinition(
@@ -224,15 +245,23 @@ val APP_CATEGORIES = listOf(
     CategoryDefinition(
         id = "conductor",
         title = "Conductor & Hardware",
-        subtitle = "ACSR database, Aeolian dampers & insulator creepage",
+        subtitle = "21-conductor DB, Line Impedance / SIL, dampers & creepage",
         icon = Icons.Default.Dataset,
         tools = listOf(
             ToolDefinition(
                 id = "conductor_db",
                 title = "Conductor Database & Specs",
                 tag = "DATABASE",
-                description = "Standard ACSR, ACSS, and AAAC sizes (Hawk, Drake, Cardinal, Bluejay, Curlew, etc.).",
+                description = "21 standard ACSR, ACSS, AAAC, EHS & OPGW sizes (Hawk, Drake, Cardinal, Lapwing, Chukar, etc.).",
                 icon = Icons.Default.Dataset,
+                screenCategory = "conductor"
+            ),
+            ToolDefinition(
+                id = "line_impedance",
+                title = "Line Impedance & SIL (MW)",
+                tag = "CALCULATOR",
+                description = "60 Hz bundled conductor X_L, B_C, surge impedance Z_c, Surge Impedance Loading (SIL), and voltage drop.",
+                icon = Icons.Default.ElectricalServices,
                 screenCategory = "conductor"
             ),
             ToolDefinition(
@@ -256,7 +285,7 @@ val APP_CATEGORIES = listOf(
     CategoryDefinition(
         id = "row_env",
         title = "Right-of-Way & Environment",
-        subtitle = "Ground EMF profiler, ROW corridor width & corona noise",
+        subtitle = "Ground EMF profiler, ROW corridor width, MVCD & FAA marking",
         icon = Icons.Default.Waves,
         tools = listOf(
             ToolDefinition(
@@ -280,7 +309,7 @@ val APP_CATEGORIES = listOf(
                 title = "Corona Loss & Audible Noise",
                 tag = "CALCULATOR",
                 description = "EPRI wet-conductor rain noise (dBA) and active corona loss (kW/km) under bundle conductor.",
-                icon = Icons.Default.VolumeUp,
+                icon = Icons.AutoMirrored.Filled.VolumeUp,
                 screenCategory = "row_env"
             ),
             ToolDefinition(
@@ -314,11 +343,18 @@ fun HomeScreen(
     onOpenChat: () -> Unit = {},
     unitSystem: UnitSystem,
     onToggleUnitSystem: () -> Unit,
+    isDarkTheme: Boolean = true,
+    onToggleTheme: () -> Unit = {},
+    pinnedToolIds: Set<String> = emptySet(),
+    onTogglePinTool: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var searchQuery by remember { mutableStateOf("") }
-    var isSearchActive by remember { mutableStateOf(false) }
 
+    val allTools = remember { APP_CATEGORIES.flatMap { it.tools } }
+    val pinnedTools = remember(pinnedToolIds, allTools) {
+        allTools.filter { it.id in pinnedToolIds }
+    }
     val currentCategory = APP_CATEGORIES[selectedCategoryIndex.coerceIn(0, APP_CATEGORIES.lastIndex)]
 
     Scaffold(
@@ -335,57 +371,56 @@ fun HomeScreen(
                                 text = "OTT",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Black,
+                                fontFamily = EngineeringMonoFont,
                                 color = MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                             )
                         }
                         Column {
                             Text(
-                                text = "Overhead Transmission Toolbox",
+                                text = "Transmission Toolbox",
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = "High-Voltage Engineering Suite",
+                                text = "${allTools.size} Field Tools • ${GlossaryRepository.allTerms.size} Standards",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
                 },
                 actions = {
-                    // Unit Toggle Button
+                    // Unit Toggle Button (US / SI)
                     FilterChip(
                         selected = unitSystem == UnitSystem.METRIC,
                         onClick = onToggleUnitSystem,
-                        label = { Text(if (unitSystem == UnitSystem.IMPERIAL) "US" else "SI") },
+                        label = {
+                            Text(
+                                text = if (unitSystem == UnitSystem.IMPERIAL) "US" else "SI",
+                                fontFamily = EngineeringMonoFont,
+                                fontWeight = FontWeight.Bold
+                            )
+                        },
                         modifier = Modifier
                             .padding(end = 4.dp)
                             .testTag("unit_toggle_btn")
                     )
 
-                    // AI Assistant Action
+                    // Field Daylight / Dark Mode Toggle
                     IconButton(
-                        onClick = onOpenChat,
-                        modifier = Modifier.testTag("top_bar_chat_btn")
+                        onClick = onToggleTheme,
+                        modifier = Modifier.testTag("theme_toggle_btn")
                     ) {
-                        Icon(Icons.Default.Psychology, contentDescription = "AI Assistant", tint = EpriTeal)
-                    }
-
-                    // Flashcard / Quiz Action
-                    IconButton(
-                        onClick = { onOpenFlashcards(null) },
-                        modifier = Modifier.testTag("top_bar_flashcards_btn")
-                    ) {
-                        Icon(Icons.Default.School, contentDescription = "Flashcards & Quiz")
-                    }
-
-                    // Glossary Action
-                    IconButton(
-                        onClick = { onOpenGlossary(null) },
-                        modifier = Modifier.testTag("top_bar_glossary_btn")
-                    ) {
-                        Icon(Icons.Default.MenuBook, contentDescription = "Glossary")
+                        Icon(
+                            imageVector = if (isDarkTheme) Icons.Default.LightMode else Icons.Default.DarkMode,
+                            contentDescription = if (isDarkTheme) "Switch to Field Daylight Mode" else "Switch to Dark Mode",
+                            tint = if (isDarkTheme) EpriAmber else MaterialTheme.colorScheme.primary
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -397,7 +432,7 @@ fun HomeScreen(
             ExtendedFloatingActionButton(
                 onClick = onOpenChat,
                 icon = { Icon(Icons.Default.Psychology, contentDescription = null) },
-                text = { Text("Ask Assistant") },
+                text = { Text("Ask Assistant", fontWeight = FontWeight.SemiBold) },
                 containerColor = EpriTeal,
                 contentColor = Color.White,
                 modifier = Modifier.testTag("home_fab_chat_btn")
@@ -411,32 +446,81 @@ fun HomeScreen(
                 .padding(innerPadding)
         ) {
             // Search Input Row
-            PaddingValues(horizontal = 16.dp, vertical = 6.dp).let {
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    placeholder = { Text("Search all 21 calculators & standards...") },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                    trailingIcon = if (searchQuery.isNotEmpty()) {
-                        {
-                            IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Default.Clear, contentDescription = "Clear")
-                            }
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                placeholder = { Text("Search ${allTools.size} calculators, SIL, NESC, IEEE...") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                trailingIcon = if (searchQuery.isNotEmpty()) {
+                    {
+                        IconButton(onClick = { searchQuery = "" }) {
+                            Icon(Icons.Default.Clear, contentDescription = "Clear")
                         }
-                    } else null,
+                    }
+                } else null,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 6.dp)
+                    .testTag("home_search_input"),
+                shape = RoundedCornerShape(12.dp),
+                singleLine = true
+            )
+
+            // Quick Engineering Workbench Actions (Glossary, Study/Quiz, AI Assistant)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FilledTonalButton(
+                    onClick = { onOpenGlossary(null) },
+                    shape = RoundedCornerShape(10.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 6.dp)
-                        .testTag("home_search_input"),
-                    shape = RoundedCornerShape(12.dp),
-                    singleLine = true
-                )
+                        .weight(1f)
+                        .testTag("top_bar_glossary_btn")
+                ) {
+                    Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(5.dp))
+                    Text("Glossary", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                }
+
+                FilledTonalButton(
+                    onClick = { onOpenFlashcards(null) },
+                    shape = RoundedCornerShape(10.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("top_bar_flashcards_btn")
+                ) {
+                    Icon(Icons.Default.School, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(5.dp))
+                    Text("Study & Quiz", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                }
+
+                FilledTonalButton(
+                    onClick = onOpenChat,
+                    shape = RoundedCornerShape(10.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = EpriTeal.copy(alpha = 0.16f),
+                        contentColor = EpriTeal
+                    ),
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("top_bar_chat_btn")
+                ) {
+                    Icon(Icons.Default.Psychology, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(5.dp))
+                    Text("Assistant", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                }
             }
 
             if (searchQuery.isNotEmpty()) {
                 // Global Search Results View
                 val matchingTools = remember(searchQuery) {
-                    APP_CATEGORIES.flatMap { it.tools }.filter {
+                    allTools.filter {
                         it.title.contains(searchQuery, ignoreCase = true) ||
                                 it.description.contains(searchQuery, ignoreCase = true) ||
                                 it.tag.contains(searchQuery, ignoreCase = true)
@@ -451,7 +535,8 @@ fun HomeScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PaddingValues(top = 8.dp, bottom = 96.dp)
                 ) {
                     item {
                         Text(
@@ -459,16 +544,18 @@ fun HomeScreen(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(vertical = 8.dp)
+                            modifier = Modifier.padding(vertical = 4.dp)
                         )
                     }
 
-                    items(matchingTools) { tool ->
+                    items(matchingTools, key = { it.id }) { tool ->
                         ToolTileCard(
                             title = tool.title,
                             tag = tool.tag,
                             description = tool.description,
                             icon = tool.icon,
+                            isPinned = tool.id in pinnedToolIds,
+                            onTogglePin = { onTogglePinTool(tool.id) },
                             onClick = { onLaunchTool(tool.screenCategory, tool.id) }
                         )
                     }
@@ -479,15 +566,55 @@ fun HomeScreen(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)
+                            modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)
                         )
                     }
 
-                    items(matchingTerms) { term ->
+                    items(matchingTerms, key = { it.id }) { term ->
                         GlossaryCard(term = term)
                     }
                 }
             } else {
+                // Pinned Quick-Launch Strip
+                if (pinnedTools.isNotEmpty()) {
+                    Column(modifier = Modifier.padding(top = 4.dp, bottom = 2.dp)) {
+                        Text(
+                            text = "PINNED FIELD TOOLS",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontFamily = EngineeringMonoFont,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp)
+                        )
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(pinnedTools, key = { "pin_${it.id}" }) { tool ->
+                                AssistChip(
+                                    onClick = { onLaunchTool(tool.screenCategory, tool.id) },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = tool.icon,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    },
+                                    label = {
+                                        Text(
+                                            text = tool.title.substringBefore(" ("),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            maxLines = 1
+                                        )
+                                    },
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.testTag("pinned_chip_${tool.id}")
+                                )
+                            }
+                        }
+                    }
+                }
+
                 // Category Tabs Row
                 ScrollableTabRow(
                     selectedTabIndex = selectedCategoryIndex,
@@ -511,7 +638,7 @@ fun HomeScreen(
                         .fillMaxSize()
                         .padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
-                    contentPadding = PaddingValues(vertical = 14.dp)
+                    contentPadding = PaddingValues(top = 14.dp, bottom = 96.dp)
                 ) {
                     // Category Hero Banner
                     item {
@@ -544,7 +671,7 @@ fun HomeScreen(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "${currentCategory.tools.size} tools",
+                                text = "${currentCategory.tools.size} tools • Tap ★ to pin",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -552,7 +679,7 @@ fun HomeScreen(
                     }
 
                     // Tool Tiles
-                    items(currentCategory.tools) { tool ->
+                    items(currentCategory.tools, key = { it.id }) { tool ->
                         ToolTileCard(
                             title = tool.title,
                             tag = tool.tag,
@@ -563,6 +690,8 @@ fun HomeScreen(
                                 "SIMULATION" -> EpriTeal
                                 else -> EpriAmber
                             },
+                            isPinned = tool.id in pinnedToolIds,
+                            onTogglePin = { onTogglePinTool(tool.id) },
                             onClick = { onLaunchTool(tool.screenCategory, tool.id) }
                         )
                     }

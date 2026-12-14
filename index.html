@@ -19,6 +19,7 @@
     </div>
     <div class="header-actions">
       <button class="unit-toggle-btn" id="unitToggleBtn">Units: US</button>
+      <button class="unit-toggle-btn" id="themeToggleBtn" title="Toggle Field Daylight / Dark Mode">☀️ Daylight</button>
       <button class="unit-toggle-btn chat-header-trigger" onclick="toggleChatModal()">💬 Assistant</button>
     </div>
   </header>
@@ -65,11 +66,11 @@
       </div>
 
       <div class="chat-quick-chips">
+        <button class="quick-chip" onclick="askQuickQuestion('How do I calculate NESC 250B Heavy ice load and running angle pull?')">NESC 250 Ice/Angle</button>
+        <button class="quick-chip" onclick="askQuickQuestion('How is Surge Impedance Loading (SIL) calculated for a 3-phase line?')">Impedance & SIL</button>
+        <button class="quick-chip" onclick="askQuickQuestion('How do I check for phase clash during conductor ice galloping?')">Galloping Ellipses</button>
         <button class="quick-chip" onclick="askQuickQuestion('How does conductor surface emissivity affect ampacity?')">Emissivity & Rating</button>
-        <button class="quick-chip" onclick="askQuickQuestion('What is the minimum ground clearance for a 138 kV line over roads?')">NESC 232 Road</button>
         <button class="quick-chip" onclick="askQuickQuestion('How is live-line Minimum Approach Distance calculated?')">OSHA MAD</button>
-        <button class="quick-chip" onclick="askQuickQuestion('What is the formula for conductor catenary sag?')">Catenary Sag</button>
-        <button class="quick-chip" onclick="askQuickQuestion('How long does zinc galvanizing last in industrial C4 environments?')">Zinc Coating Life</button>
         <button class="quick-chip" onclick="askQuickQuestion('What are the core requirements of FERC Order 881 for AAR?')">FERC 881 AAR</button>
       </div>
 

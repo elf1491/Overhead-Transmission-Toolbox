@@ -90,7 +90,7 @@ fun TransmissionChatScreen(
                                 ) {}
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
-                                    text = if (GeminiClient.hasValidApiKey()) "Gemini 3.5 Flash Online" else "Built-in EPRI/IEEE Knowledge Base",
+                                    text = if (GeminiClient.hasValidApiKey()) "AI Assistant Online" else "Built-in EPRI/IEEE Knowledge Base",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

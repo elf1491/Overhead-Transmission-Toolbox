@@ -14,71 +14,71 @@ import androidx.compose.ui.unit.dp
 import com.example.model.*
 import com.example.ui.components.*
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontWeight
+import com.example.ui.theme.EngineeringMonoFont
+
 @Composable
 fun ConductorHardwareScreen(
     onNavigateBack: () -> Unit,
     activeToolId: String = "conductor_db",
+    unitSystem: UnitSystem = UnitSystem.IMPERIAL,
+    onToggleUnitSystem: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var selectedTool by remember { mutableStateOf(activeToolId) }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState())
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onNavigateBack) {
-                Icon(Icons.Default.ArrowBack, contentDescription = "Back to toolbox")
+    ToolScreenScaffold(
+        title = "Conductor & Hardware",
+        subtitle = "21 Conductors, Line Impedance / SIL, Dampers & Insulators",
+        unitSystem = unitSystem,
+        onToggleUnitSystem = onToggleUnitSystem,
+        onNavigateBack = onNavigateBack,
+        modifier = modifier,
+        tabsContent = {
+            ScrollableTabRow(
+                selectedTabIndex = when (selectedTool) {
+                    "conductor_db" -> 0
+                    "line_impedance" -> 1
+                    "aeolian_vibration" -> 2
+                    "insulator_string" -> 3
+                    else -> 0
+                },
+                edgePadding = 12.dp
+            ) {
+                Tab(
+                    selected = selectedTool == "conductor_db",
+                    onClick = { selectedTool = "conductor_db" },
+                    text = { Text("Conductor DB") },
+                    icon = { Icon(Icons.Default.Dataset, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
+                Tab(
+                    selected = selectedTool == "line_impedance",
+                    onClick = { selectedTool = "line_impedance" },
+                    text = { Text("Impedance & SIL") },
+                    icon = { Icon(Icons.Default.ElectricalServices, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
+                Tab(
+                    selected = selectedTool == "aeolian_vibration",
+                    onClick = { selectedTool = "aeolian_vibration" },
+                    text = { Text("Aeolian Damper") },
+                    icon = { Icon(Icons.Default.GraphicEq, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
+                Tab(
+                    selected = selectedTool == "insulator_string",
+                    onClick = { selectedTool = "insulator_string" },
+                    text = { Text("Insulator Creepage") },
+                    icon = { Icon(Icons.Default.Layers, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
             }
-            Text(
-                text = "Conductor & Hardware",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
-            )
-            Spacer(modifier = Modifier.width(48.dp))
         }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        ScrollableTabRow(
-            selectedTabIndex = when (selectedTool) {
-                "conductor_db" -> 0
-                "aeolian_vibration" -> 1
-                "insulator_string" -> 2
-                else -> 0
-            },
-            edgePadding = 0.dp
-        ) {
-            Tab(
-                selected = selectedTool == "conductor_db",
-                onClick = { selectedTool = "conductor_db" },
-                text = { Text("Conductor Database") },
-                icon = { Icon(Icons.Default.Dataset, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-            Tab(
-                selected = selectedTool == "aeolian_vibration",
-                onClick = { selectedTool = "aeolian_vibration" },
-                text = { Text("Aeolian Damper") },
-                icon = { Icon(Icons.Default.GraphicEq, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-            Tab(
-                selected = selectedTool == "insulator_string",
-                onClick = { selectedTool = "insulator_string" },
-                text = { Text("Insulator Creepage") },
-                icon = { Icon(Icons.Default.Layers, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
+    ) {
         when (selectedTool) {
             "conductor_db" -> ConductorDatabaseView()
+            "line_impedance" -> LineImpedanceSilCalculator()
             "aeolian_vibration" -> AeolianVibrationCalculator()
             "insulator_string" -> InsulatorStringCalculator()
         }
@@ -88,59 +88,85 @@ fun ConductorHardwareScreen(
 @Composable
 fun ConductorDatabaseView() {
     var searchQuery by remember { mutableStateOf("") }
+    var selectedTypeFilter by remember { mutableStateOf("All") }
     var selectedConductor by remember { mutableStateOf(STANDARD_CONDUCTORS[1]) } // Drake default
 
     Text(
-        text = "Standard Transmission Conductor Reference",
+        text = "Standard Transmission Conductor Reference (${STANDARD_CONDUCTORS.size} Types)",
         style = MaterialTheme.typography.titleMedium,
-        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+        fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary
     )
     Text(
-        text = "ASTM B232 / B856 physical and electrical parameters for ACSR, ACSS, and AAAC.",
+        text = "ASTM B232 / B856 physical and electrical parameters for ACSR, ACSS, AAAC, EHS & OPGW.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 
-    Spacer(modifier = Modifier.height(14.dp))
+    Spacer(modifier = Modifier.height(12.dp))
 
     OutlinedTextField(
         value = searchQuery,
         onValueChange = { searchQuery = it },
         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-        placeholder = { Text("Search by code word or size (e.g. Drake, 795, ACSS)...") },
+        placeholder = { Text("Search code word or kcmil (Drake, Lapwing, Chukar, OPGW)...") },
         modifier = Modifier.fillMaxWidth(),
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp)
+        singleLine = true,
+        shape = RoundedCornerShape(10.dp)
     )
 
-    Spacer(modifier = Modifier.height(10.dp))
+    Spacer(modifier = Modifier.height(8.dp))
 
-    // Conductor Selector Chips
-    val filtered = remember(searchQuery) {
-        if (searchQuery.isBlank()) STANDARD_CONDUCTORS
-        else STANDARD_CONDUCTORS.filter {
-            it.codeWord.contains(searchQuery, ignoreCase = true) ||
-                    it.sizeKcmil.toString().contains(searchQuery) ||
-                    it.type.contains(searchQuery, ignoreCase = true)
-        }
-    }
-
+    // Conductor Type Filters
     Row(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+            .horizontalScroll(rememberScrollState())
     ) {
-        filtered.take(4).forEach { cond ->
+        listOf("All", "ACSR", "ACSS", "AAAC", "OHGW", "OPGW").forEach { type ->
             FilterChip(
-                selected = selectedConductor.codeWord == cond.codeWord,
-                onClick = { selectedConductor = cond },
-                label = { Text(cond.codeWord) }
+                selected = selectedTypeFilter == type,
+                onClick = { selectedTypeFilter = type },
+                label = { Text(type) }
             )
         }
     }
 
-    Spacer(modifier = Modifier.height(12.dp))
+    Spacer(modifier = Modifier.height(6.dp))
+
+    // Full Horizontally Scrollable Conductor Selector (no 4-item truncation!)
+    val filtered = remember(searchQuery, selectedTypeFilter) {
+        STANDARD_CONDUCTORS.filter { cond ->
+            val typeMatch = selectedTypeFilter == "All" || cond.type.equals(selectedTypeFilter, ignoreCase = true)
+            val queryMatch = searchQuery.isBlank() ||
+                    cond.codeWord.contains(searchQuery, ignoreCase = true) ||
+                    cond.sizeKcmil.toString().contains(searchQuery) ||
+                    cond.type.contains(searchQuery, ignoreCase = true)
+            typeMatch && queryMatch
+        }
+    }
+
+    LazyRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        items(filtered, key = { it.codeWord }) { cond ->
+            FilterChip(
+                selected = selectedConductor.codeWord == cond.codeWord,
+                onClick = { selectedConductor = cond },
+                label = {
+                    Text(
+                        if (cond.sizeKcmil > 0) "${cond.codeWord} (${cond.sizeKcmil.toInt()})" else cond.codeWord
+                    )
+                }
+            )
+        }
+    }
+
+    Spacer(modifier = Modifier.height(10.dp))
 
     // Detailed Card for Selected Conductor
     Card(
@@ -205,11 +231,26 @@ fun ConductorDatabaseView() {
                 }
                 Column {
                     Text("AC Resistance @ 75°C:", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("${selectedConductor.acResistance75cOhmPerMile} Ω/mi", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                    Text("${selectedConductor.acResistance75cOhmPerMile} Ω/mi", fontWeight = FontWeight.SemiBold, fontFamily = EngineeringMonoFont)
                 }
             }
         }
     }
+
+    Spacer(modifier = Modifier.height(14.dp))
+
+    FieldReportActionBar(
+        reportTitle = "Conductor Spec Sheet: ${selectedConductor.codeWord} (${selectedConductor.type})",
+        reportBody = """
+            Code Word: ${selectedConductor.codeWord} (${selectedConductor.type})
+            Size: ${if (selectedConductor.sizeKcmil > 0) "${selectedConductor.sizeKcmil} kcmil" else "Shield / Ground Wire"} | Stranding: ${selectedConductor.strandingAlSt}
+            Diameter: ${selectedConductor.diameterInches} in (${String.format("%.1f", selectedConductor.diameterMm)} mm)
+            Weight: ${selectedConductor.weightLbPerFt} lb/ft (${String.format("%.2f", selectedConductor.weightKgPerM)} kg/m)
+            Rated Breaking Strength (RTS): ${selectedConductor.ratedBreakingStrengthLbf.toInt()} lbf (${String.format("%.1f", selectedConductor.rbsKn)} kN)
+            AC Resistance @ 75°C: ${selectedConductor.acResistance75cOhmPerMile} Ω/mi
+            Standard Ampacity: ${selectedConductor.standardAmpacityAmps.toInt()} A
+        """.trimIndent()
+    )
 }
 
 @Composable
@@ -382,5 +423,179 @@ fun InsulatorStringCalculator() {
         statusText = result.mechanicalVerdict,
         isPassed = result.mechanicalSafetyFactor >= 2.5,
         standardRef = "Target M&E SF >= 2.50:1"
+    )
+}
+
+@Composable
+fun LineImpedanceSilCalculator() {
+    var selectedConductor by remember { mutableStateOf(STANDARD_CONDUCTORS[1]) } // Drake
+    var voltageStr by remember { mutableStateOf("230") }
+    var bundleCount by remember { mutableStateOf(1) }
+    var bundleSpacingStr by remember { mutableStateOf("18") }
+    var gmdStr by remember { mutableStateOf("22") }
+    var lengthStr by remember { mutableStateOf("40") }
+    var loadMvaStr by remember { mutableStateOf("200") }
+    var pfStr by remember { mutableStateOf("0.95") }
+
+    val voltage = voltageStr.toDoubleOrNull() ?: 230.0
+    val bundleSpacing = bundleSpacingStr.toDoubleOrNull() ?: 18.0
+    val gmd = gmdStr.toDoubleOrNull() ?: 22.0
+    val length = lengthStr.toDoubleOrNull() ?: 40.0
+    val loadMva = loadMvaStr.toDoubleOrNull() ?: 200.0
+    val pf = pfStr.toDoubleOrNull() ?: 0.95
+
+    val result = remember(selectedConductor, voltage, bundleCount, bundleSpacing, gmd, length, loadMva, pf) {
+        ConductorHardwareEngine.calculateLineImpedanceAndSil(
+            voltageKv = voltage,
+            conductorDiameterIn = selectedConductor.diameterInches,
+            resistance75cOhmPerMile = selectedConductor.acResistance75cOhmPerMile,
+            bundleCount = bundleCount,
+            bundleSpacingIn = bundleSpacing,
+            gmdFeet = gmd,
+            lineLengthMiles = length,
+            loadMva = loadMva,
+            powerFactor = pf
+        )
+    }
+
+    Text(
+        text = "3-Phase Line Impedance & Surge Impedance Loading (SIL)",
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary
+    )
+    Text(
+        text = "60 Hz positive-sequence X_L, shunt charging B_C, surge impedance Z_c, SIL (MW), and voltage drop per EPRI Red Book.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+
+    Spacer(modifier = Modifier.height(12.dp))
+
+    Text("Phase Conductor:", style = MaterialTheme.typography.labelMedium)
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.padding(vertical = 4.dp)
+    ) {
+        items(STANDARD_CONDUCTORS.filter { it.sizeKcmil > 0 }, key = { "sil_${it.codeWord}" }) { cond ->
+            FilterChip(
+                selected = selectedConductor.codeWord == cond.codeWord,
+                onClick = { selectedConductor = cond },
+                label = { Text(cond.codeWord) }
+            )
+        }
+    }
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    Text("Subconductors per Phase Bundle:", style = MaterialTheme.typography.labelMedium)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(1, 2, 3, 4).forEach { count ->
+            FilterChip(
+                selected = bundleCount == count,
+                onClick = { bundleCount = count },
+                label = { Text(if (count == 1) "Single" else "$count-Bundle") }
+            )
+        }
+    }
+
+    Spacer(modifier = Modifier.height(10.dp))
+
+    EngineeringInputField(
+        label = "Nominal Line Voltage (L-L)",
+        value = voltageStr,
+        onValueChange = { voltageStr = it },
+        unit = "kV",
+        presetOptions = listOf("138 kV" to "138", "230 kV" to "230", "345 kV" to "345", "500 kV" to "500", "765 kV" to "765")
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    EngineeringInputField(
+        label = "Equivalent Phase Spacing (GMD)",
+        value = gmdStr,
+        onValueChange = { gmdStr = it },
+        unit = "ft",
+        presetOptions = listOf("138kV (15 ft)" to "15", "230kV (22 ft)" to "22", "345kV (30 ft)" to "30", "500kV (38 ft)" to "38")
+    )
+
+    if (bundleCount > 1) {
+        Spacer(modifier = Modifier.height(8.dp))
+        EngineeringInputField(
+            label = "Bundle Subconductor Spacing",
+            value = bundleSpacingStr,
+            onValueChange = { bundleSpacingStr = it },
+            unit = "in",
+            presetOptions = listOf("18 in" to "18", "20 in" to "20")
+        )
+    }
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    EngineeringInputField(
+        label = "Line Length",
+        value = lengthStr,
+        onValueChange = { lengthStr = it },
+        unit = "mi",
+        presetOptions = listOf("15 mi" to "15", "40 mi" to "40", "100 mi" to "100")
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    EngineeringInputField(
+        label = "3-Phase Load Flow",
+        value = loadMvaStr,
+        onValueChange = { loadMvaStr = it },
+        unit = "MVA"
+    )
+
+    Spacer(modifier = Modifier.height(16.dp))
+
+    MetricResultBox(
+        label = "Surge Impedance Loading (SIL)",
+        value = String.format("%.1f", result.surgeImpedanceLoadingMw),
+        unit = "MW",
+        secondaryReadout = "Characteristic Impedance Z_c = ${String.format("%.1f", result.surgeImpedanceZcOhms)} Ω",
+        statusText = result.loadingStatus,
+        isPassed = result.isVoltageDropAcceptable,
+        standardRef = "SIL = kV² / Z_c"
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    MetricResultBox(
+        label = "60 Hz Series Impedance (R + jX_L)",
+        value = "${String.format("%.3f", result.resistanceOhmPerMile)} + j${String.format("%.3f", result.inductiveReactanceOhmPerMile)}",
+        unit = "Ω/mi",
+        secondaryReadout = "Shunt Susceptance B_C = ${String.format("%.2f", result.capacitiveSusceptanceMicroSPerMile)} µS/mi • Line Charging = ${String.format("%.1f", result.lineChargingMvar)} MVAR",
+        standardRef = "EPRI Red Book"
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    MetricResultBox(
+        label = "Estimated Voltage Drop & I²R Losses",
+        value = String.format("%.2f", result.voltageDropPercent),
+        unit = "% ΔV",
+        secondaryReadout = "Active Line Losses = ${String.format("%.2f", result.activePowerLossMw)} MW over $length mi @ PF $pf",
+        isPassed = result.isVoltageDropAcceptable,
+        standardRef = "Target ΔV <= 5.0%"
+    )
+
+    Spacer(modifier = Modifier.height(14.dp))
+
+    FieldReportActionBar(
+        reportTitle = "Line Impedance & SIL Study (${voltage.toInt()} kV ${selectedConductor.codeWord})",
+        reportBody = """
+            System Voltage: ${voltage.toInt()} kV | Conductor: $bundleCount× ${selectedConductor.codeWord} (${selectedConductor.type})
+            Phase GMD: $gmd ft | Line Length: $length mi | Load: $loadMva MVA @ PF $pf
+            Series Impedance: ${String.format("%.3f", result.resistanceOhmPerMile)} + j${String.format("%.3f", result.inductiveReactanceOhmPerMile)} Ω/mi
+            Shunt Susceptance B_C: ${String.format("%.2f", result.capacitiveSusceptanceMicroSPerMile)} µS/mi
+            Surge Impedance Z_c: ${String.format("%.1f", result.surgeImpedanceZcOhms)} Ω
+            Surge Impedance Loading (SIL): ${String.format("%.1f", result.surgeImpedanceLoadingMw)} MW
+            Shunt Charging: ${String.format("%.1f", result.lineChargingMvar)} MVAR
+            Voltage Drop: ${String.format("%.2f", result.voltageDropPercent)}% | I²R Loss: ${String.format("%.2f", result.activePowerLossMw)} MW
+            Assessment: ${result.loadingStatus}
+        """.trimIndent()
     )
 }

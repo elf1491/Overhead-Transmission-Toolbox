@@ -56,6 +56,7 @@ fun FlashcardStudyScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(MaterialTheme.colorScheme.surface)
+                    .statusBarsPadding()
             ) {
                 Row(
                     modifier = Modifier

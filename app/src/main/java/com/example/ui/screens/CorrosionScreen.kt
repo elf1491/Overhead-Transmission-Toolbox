@@ -16,72 +16,57 @@ import com.example.ui.components.*
 fun CorrosionScreen(
     onNavigateBack: () -> Unit,
     activeToolId: String = "zinc_life",
+    unitSystem: UnitSystem = UnitSystem.IMPERIAL,
+    onToggleUnitSystem: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var selectedTool by remember { mutableStateOf(activeToolId) }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState())
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onNavigateBack) {
-                Icon(Icons.Default.ArrowBack, contentDescription = "Back to toolbox")
+    ToolScreenScaffold(
+        title = "Corrosion Tools",
+        subtitle = "ISO 9223 • NACE SP0169 • Romanoff",
+        unitSystem = unitSystem,
+        onToggleUnitSystem = onToggleUnitSystem,
+        onNavigateBack = onNavigateBack,
+        modifier = modifier,
+        tabsContent = {
+            ScrollableTabRow(
+                selectedTabIndex = when (selectedTool) {
+                    "zinc_life" -> 0
+                    "soil_anchor" -> 1
+                    "ac_corrosion" -> 2
+                    "cp_anode" -> 3
+                    else -> 0
+                },
+                edgePadding = 12.dp
+            ) {
+                Tab(
+                    selected = selectedTool == "zinc_life",
+                    onClick = { selectedTool = "zinc_life" },
+                    text = { Text("Zinc Galvanizing") },
+                    icon = { Icon(Icons.Default.Shield, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
+                Tab(
+                    selected = selectedTool == "soil_anchor",
+                    onClick = { selectedTool = "soil_anchor" },
+                    text = { Text("Soil Anchor Loss") },
+                    icon = { Icon(Icons.Default.Landscape, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
+                Tab(
+                    selected = selectedTool == "ac_corrosion",
+                    onClick = { selectedTool = "ac_corrosion" },
+                    text = { Text("AC Interference") },
+                    icon = { Icon(Icons.Default.ElectricBolt, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
+                Tab(
+                    selected = selectedTool == "cp_anode",
+                    onClick = { selectedTool = "cp_anode" },
+                    text = { Text("Cathodic Protection") },
+                    icon = { Icon(Icons.Default.BatteryChargingFull, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                )
             }
-            Text(
-                text = "Corrosion Tools",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
-            )
-            Spacer(modifier = Modifier.width(48.dp))
         }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        ScrollableTabRow(
-            selectedTabIndex = when (selectedTool) {
-                "zinc_life" -> 0
-                "soil_anchor" -> 1
-                "ac_corrosion" -> 2
-                "cp_anode" -> 3
-                else -> 0
-            },
-            edgePadding = 0.dp
-        ) {
-            Tab(
-                selected = selectedTool == "zinc_life",
-                onClick = { selectedTool = "zinc_life" },
-                text = { Text("Zinc Galvanizing") },
-                icon = { Icon(Icons.Default.Shield, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-            Tab(
-                selected = selectedTool == "soil_anchor",
-                onClick = { selectedTool = "soil_anchor" },
-                text = { Text("Soil Anchor Loss") },
-                icon = { Icon(Icons.Default.Landscape, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-            Tab(
-                selected = selectedTool == "ac_corrosion",
-                onClick = { selectedTool = "ac_corrosion" },
-                text = { Text("AC Interference") },
-                icon = { Icon(Icons.Default.ElectricBolt, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-            Tab(
-                selected = selectedTool == "cp_anode",
-                onClick = { selectedTool = "cp_anode" },
-                text = { Text("Cathodic Protection") },
-                icon = { Icon(Icons.Default.BatteryChargingFull, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
+    ) {
         when (selectedTool) {
             "zinc_life" -> ZincLifeCalculator()
             "soil_anchor" -> SoilAnchorCalculator()

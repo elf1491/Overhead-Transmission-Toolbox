@@ -249,5 +249,104 @@ class ExampleUnitTest {
         val zincResponse = TransmissionKnowledgeBase.getLocalOfflineResponse("ISO 9223 zinc coating life")
         assertTrue("Zinc response should cite ISO 9223", zincResponse.answer.contains("ISO 9223"))
         assertEquals("zinc_life", zincResponse.navigation?.toolId)
+
+        val nesc250Resp = TransmissionKnowledgeBase.getLocalOfflineResponse("NESC 250B Heavy ice load and running angle")
+        assertEquals("nesc_loading", nesc250Resp.navigation?.toolId)
+
+        val silResp = TransmissionKnowledgeBase.getLocalOfflineResponse("How is Surge Impedance Loading (SIL) calculated?")
+        assertEquals("line_impedance", silResp.navigation?.toolId)
+
+        val gallopResp = TransmissionKnowledgeBase.getLocalOfflineResponse("Check conductor galloping ellipse phase clash")
+        assertEquals("galloping", gallopResp.navigation?.toolId)
+    }
+
+    @Test
+    fun testNesc250LoadingAndRunningAngle() {
+        val result = LineDesignEngine.calculateNescLoadingAndAngle(
+            conductorDiameterInches = 1.108,
+            bareWeightLbPerFt = 1.094,
+            district = NescLoadingDistrict.HEAVY,
+            windSpanFt = 800.0,
+            weightSpanFt = 850.0,
+            lineDeflectionAngleDeg = 15.0,
+            conductorTensionLbf = 10000.0
+        )
+        // Heavy = 0.50 in radial ice => W_ice = 1.2435 * 0.5 * (1.108 + 0.5) ~ 1.00 lb/ft
+        assertTrue("Ice weight should be approx 1.00 lb/ft", result.iceWeightLbPerFt in 0.95..1.05)
+        assertTrue("Resultant load should exceed vertical load", result.resultantUnitLoadLbPerFt > result.verticalUnitLoadLbPerFt)
+        // 2 * 10000 * sin(7.5 deg) ~ 2610.5 lbf
+        assertTrue("Running angle pull should be ~2610 lbf", result.transverseAngleTensionLbf in 2550.0..2670.0)
+        assertTrue("Factored Grade B vertical load = 1.5 * unfactored", result.factoredVerticalGradeBLbf > result.verticalStructureLoadLbf * 1.49)
+    }
+
+    @Test
+    fun testLineImpedanceAndSil() {
+        assertTrue("Conductor DB should have at least 20 conductors & shield wires", STANDARD_CONDUCTORS.size >= 20)
+        val result230 = ConductorHardwareEngine.calculateLineImpedanceAndSil(
+            voltageKv = 230.0,
+            conductorDiameterIn = 1.108,
+            resistance75cOhmPerMile = 0.139,
+            bundleCount = 1,
+            gmdFeet = 22.0,
+            lineLengthMiles = 40.0,
+            loadMva = 150.0
+        )
+        // Single Drake 230 kV: XL ~ 0.78 ohm/mi, Zc ~ 380-400 ohm, SIL ~ 130-145 MW
+        assertTrue("Inductive reactance should be 0.70..0.85 ohm/mi", result230.inductiveReactanceOhmPerMile in 0.70..0.85)
+        assertTrue("Surge impedance Zc should be 350..420 ohm", result230.surgeImpedanceZcOhms in 350.0..420.0)
+        assertTrue("230 kV single SIL should be 120..160 MW", result230.surgeImpedanceLoadingMw in 120.0..160.0)
+        assertTrue("Charging MVAR should be positive", result230.lineChargingMvar > 5.0)
+
+        val result500Tri = ConductorHardwareEngine.calculateLineImpedanceAndSil(
+            voltageKv = 500.0,
+            conductorDiameterIn = 1.108,
+            resistance75cOhmPerMile = 0.139,
+            bundleCount = 3,
+            bundleSpacingIn = 18.0,
+            gmdFeet = 38.0,
+            lineLengthMiles = 100.0,
+            loadMva = 900.0
+        )
+        assertTrue("Bundling reduces Zc below single-conductor Zc", result500Tri.surgeImpedanceZcOhms < result230.surgeImpedanceZcOhms)
+        assertTrue("500 kV tri-bundle SIL should exceed 800 MW", result500Tri.surgeImpedanceLoadingMw > 800.0)
+    }
+
+    @Test
+    fun testWoodPoleExternalDecayReducesCapacity() {
+        val intact = InspectionEngine.calculateWoodPoleCapacity(
+            originalCircumferenceInches = 42.0,
+            soundShellThicknessInches = 6.7,
+            groundLineDecayDepthInches = 0.0
+        )
+        val decayed = InspectionEngine.calculateWoodPoleCapacity(
+            originalCircumferenceInches = 42.0,
+            soundShellThicknessInches = 6.0,
+            groundLineDecayDepthInches = 1.5
+        )
+        assertTrue("Intact solid pole should be ~100%", intact.remainingMomentCapacityPercent > 99.0)
+        assertTrue("1.5 in external decay must drop remaining moment capacity significantly (< 60%)", decayed.remainingMomentCapacityPercent < 60.0)
+        assertTrue("Severely externally decayed pole should require red tagging", decayed.requiresTagging)
+    }
+
+    @Test
+    fun testGallopingEllipseCheck() {
+        val clash = InspectionEngine.calculateGallopingEllipse(
+            icedSagFt = 22.0,
+            verticalPhaseSpacingFt = 12.0,
+            horizontalPhaseOffsetFt = 0.0,
+            systemVoltageKv = 230.0,
+            isSingleLoop = true
+        )
+        assertFalse("12 ft vertical spacing with 22 ft iced sag single-loop must fail clearance", clash.clearancePassed)
+        assertTrue("Single-loop overlap should be negative air gap", clash.minimumAirGapFt < 0.0)
+
+        val safe = InspectionEngine.calculateGallopingEllipse(
+            icedSagFt = 14.0,
+            verticalPhaseSpacingFt = 18.0,
+            horizontalPhaseOffsetFt = 6.0,
+            systemVoltageKv = 230.0,
+            isSingleLoop = false
+        )
+        assertTrue("Wide phase spacing double-loop should pass clearance", safe.clearancePassed)
     }
 }

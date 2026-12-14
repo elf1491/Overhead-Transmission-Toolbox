@@ -14,6 +14,13 @@ import com.example.model.GlossaryRepository
 import com.example.ui.components.GlossaryCard
 import com.example.ui.theme.EpriTeal
 
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.shape.RoundedCornerShape
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GlossaryScreen(
     onNavigateBack: () -> Unit,
@@ -48,49 +55,65 @@ fun GlossaryScreen(
         }
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
-        // Top Header
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onNavigateBack) {
-                Icon(Icons.Default.ArrowBack, contentDescription = "Back to toolbox")
-            }
-            Text(
-                text = "Engineering Glossary",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = {
+                    Column {
+                        Text(
+                            text = "Engineering Glossary",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "${terms.size} terms • IEEE, NESC, ASCE, CIGRE",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                },
+                navigationIcon = {
+                    IconButton(
+                        onClick = onNavigateBack,
+                        modifier = Modifier.testTag("glossary_back_btn")
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to toolbox")
+                    }
+                },
+                actions = {
+                    IconButton(onClick = onOpenChat) {
+                        Icon(Icons.Default.Psychology, contentDescription = "Ask Assistant", tint = EpriTeal)
+                    }
+                    FilledTonalButton(
+                        onClick = { onOpenFlashcards(selectedCategory) },
+                        shape = RoundedCornerShape(10.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                        modifier = Modifier.padding(end = 8.dp)
+                    ) {
+                        Icon(
+                            Icons.Default.School,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Study", fontSize = 12.sp)
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                )
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                IconButton(onClick = onOpenChat) {
-                    Icon(Icons.Default.Psychology, contentDescription = "Ask Assistant", tint = EpriTeal)
-                }
-                FilledTonalButton(
-                    onClick = { onOpenFlashcards(selectedCategory) },
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
-                ) {
-                    Icon(
-                        Icons.Default.FlipCameraAndroid,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Flashcards", fontSize = 12.sp)
-                }
-            }
         }
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        // Search Bar
-        OutlinedTextField(
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+        ) {
+            // Search Bar
+            OutlinedTextField(
             value = searchQuery,
             onValueChange = { searchQuery = it },
             placeholder = { Text("Search transmission terms, formulas, standards...") },
@@ -134,11 +157,13 @@ fun GlossaryScreen(
 
         LazyColumn(
             verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PaddingValues(bottom = 24.dp),
             modifier = Modifier.fillMaxSize()
         ) {
             items(terms, key = { it.id }) { term ->
                 GlossaryCard(term = term)
             }
+        }
         }
     }
 }

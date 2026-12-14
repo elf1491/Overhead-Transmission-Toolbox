@@ -117,14 +117,15 @@ object InspectionEngine {
         soundShellThicknessInches: Double = 3.5, // measured sound shell
         groundLineDecayDepthInches: Double = 0.5 // external decay depth to remove
     ): WoodPoleStrengthResult {
-        val outerDiam = (originalCircumferenceInches / PI) - (2.0 * groundLineDecayDepthInches)
+        val origDiam = max(1.0, originalCircumferenceInches / PI)
+        val outerDiam = max(0.5, origDiam - (2.0 * max(0.0, groundLineDecayDepthInches)))
         val rOuter = outerDiam / 2.0
-        val rInner = max(0.0, rOuter - soundShellThicknessInches)
+        val rInner = max(0.0, rOuter - max(0.0, soundShellThicknessInches))
         val innerDiam = rInner * 2.0
 
-        val zOrig = (PI * outerDiam.pow(3)) / 32.0
+        val zOrig = (PI * origDiam.pow(3)) / 32.0
         val zRem = (PI * (outerDiam.pow(4) - innerDiam.pow(4))) / (32.0 * outerDiam)
-        val remainingCapacityPct = (zRem / zOrig) * 100.0
+        val remainingCapacityPct = ((zRem / zOrig) * 100.0).coerceIn(0.0, 100.0)
 
         val (verdict, needsTag) = when {
             remainingCapacityPct >= 75.0 -> Pair("PASS: Structural capacity exceeds standard NESC Grade B/C requirements.", false)
@@ -133,7 +134,7 @@ object InspectionEngine {
         }
 
         return WoodPoleStrengthResult(
-            originalDiameterInches = originalCircumferenceInches / PI,
+            originalDiameterInches = origDiam,
             effectiveDiameterInches = outerDiam,
             originalSectionModulusIn3 = zOrig,
             remainingSectionModulusIn3 = zRem,
@@ -182,4 +183,62 @@ object InspectionEngine {
             asce10LimitPassed = passesAsce10
         )
     }
+
+    /**
+     * EPRI Orange Book / CIGRE TB 322 Conductor Ice Galloping Ellipse Clearance Check.
+     * Evaluates single-loop (1st mode) vs double-loop (2nd mode) galloping envelopes between adjacent phases.
+     */
+    fun calculateGallopingEllipse(
+        icedSagFt: Double = 18.0,
+        verticalPhaseSpacingFt: Double = 16.0,
+        horizontalPhaseOffsetFt: Double = 4.0,
+        systemVoltageKv: Double = 230.0,
+        isSingleLoop: Boolean = false
+    ): GallopingEllipseResult {
+        val safeSag = max(2.0, icedSagFt)
+        // EPRI simplified Davison ellipse dimensions
+        val majorAxisFt = if (isSingleLoop) (1.0 * safeSag + 1.0) else (0.40 * safeSag + 1.0)
+        val minorAxisFt = 0.40 * majorAxisFt
+
+        val semiMajor = majorAxisFt / 2.0
+        val semiMinor = minorAxisFt / 2.0
+
+        val centerDistFt = sqrt(verticalPhaseSpacingFt.pow(2) + horizontalPhaseOffsetFt.pow(2))
+        // Directional ellipse radius along vector between phase centers
+        val angleRad = atan2(verticalPhaseSpacingFt, horizontalPhaseOffsetFt)
+        val cosA = cos(angleRad)
+        val sinA = sin(angleRad)
+        val dirRadius = (semiMajor * semiMinor) / sqrt((semiMajor * cosA).pow(2) + (semiMinor * sinA).pow(2))
+
+        val minimumAirGapFt = centerDistFt - (2.0 * dirRadius)
+        // Required momentary phase-to-phase air gap during galloping (approx 0.015 ft/kV + 1.0 ft)
+        val requiredAirGapFt = (systemVoltageKv * 0.015) + 1.0
+        val passed = minimumAirGapFt >= requiredAirGapFt
+
+        val mitigation = when {
+            minimumAirGapFt < 0.0 -> "ELLIPSE OVERLAP (${String.format("%.1f", abs(minimumAirGapFt))} ft overlap): High risk of phase-to-phase flashover/clashing! Install Interphase Spacers (IPS) at 1/3 and 2/3 span or increase horizontal offset."
+            !passed -> "INSUFFICIENT AIR GAP: Remaining gap (${String.format("%.1f", minimumAirGapFt)} ft) is below ${String.format("%.1f", requiredAirGapFt)} ft flashover threshold. Consider interphase spacers or detuning pendulums."
+            else -> "PASS: Adjacent galloping ellipses maintain ${String.format("%.1f", minimumAirGapFt)} ft clearance (>= ${String.format("%.1f", requiredAirGapFt)} ft required)."
+        }
+
+        return GallopingEllipseResult(
+            majorAxisFt = majorAxisFt,
+            minorAxisFt = minorAxisFt,
+            centerToCenterFt = centerDistFt,
+            minimumAirGapFt = minimumAirGapFt,
+            requiredAirGapFt = requiredAirGapFt,
+            clearancePassed = passed,
+            mitigationAdvice = mitigation
+        )
+    }
 }
+
+data class GallopingEllipseResult(
+    val majorAxisFt: Double,
+    val minorAxisFt: Double,
+    val centerToCenterFt: Double,
+    val minimumAirGapFt: Double,
+    val requiredAirGapFt: Double,
+    val clearancePassed: Boolean,
+    val mitigationAdvice: String
+)
